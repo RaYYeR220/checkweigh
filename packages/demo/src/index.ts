@@ -3,7 +3,7 @@ import { keccak256, toHex, type Address, type Hex } from 'viem';
 
 /**
  * The demo world: Lantern Lane Café (6 tables, Kowloon) and its suppliers. Prices are demo-scale tUSD8
- * (real prices ÷ 100). Every supplier is a registered ERC-8004 identity on QDay AgentIdentity.
+ * (real prices ÷ 1,000), so a day of testnet faucet funds covers a night of orders. Every supplier is a registered ERC-8004 identity on QDay AgentIdentity.
  */
 export interface CatalogItem {
   sku: Hex;
@@ -46,8 +46,8 @@ export const SUPPLIERS: Supplier[] = [
     keyEnv: 'MERCHANT_BEANS_KEY',
     description: 'Specialty roaster in Kwun Tong. Next-morning delivery to Kowloon cafés.',
     items: [
-      item('beans-house-blend-1kg', 'House blend beans, 1 kg', 'bag', 200_000n),
-      item('beans-decaf-1kg', 'Swiss-water decaf beans, 1 kg', 'bag', 210_000n),
+      item('beans-house-blend-1kg', 'House blend beans, 1 kg', 'bag', 20_000n),
+      item('beans-decaf-1kg', 'Swiss-water decaf beans, 1 kg', 'bag', 21_000n),
     ],
     onMandate: true,
   },
@@ -56,7 +56,7 @@ export const SUPPLIERS: Supplier[] = [
     name: 'Kowloon Dairy Co',
     keyEnv: 'MERCHANT_MILK_KEY',
     description: 'Dairy and plant milk wholesaler, Sham Shui Po.',
-    items: [item('oat-milk-barista-1l', 'Barista oat milk, 1 L', 'carton', 50_000n)],
+    items: [item('oat-milk-barista-1l', 'Barista oat milk, 1 L', 'carton', 5_000n)],
     onMandate: true,
   },
   {
@@ -64,7 +64,7 @@ export const SUPPLIERS: Supplier[] = [
     name: 'Pak Shing Paper',
     keyEnv: 'MERCHANT_CUPS_KEY',
     description: 'Packaging supplier, Mong Kok.',
-    items: [item('cups-12oz-sleeve50', '12 oz cups, sleeve of 50', 'sleeve', 40_000n)],
+    items: [item('cups-12oz-sleeve50', '12 oz cups, sleeve of 50', 'sleeve', 4_000n)],
     onMandate: true,
   },
   {
@@ -72,7 +72,7 @@ export const SUPPLIERS: Supplier[] = [
     name: 'Harbor Roast',
     keyEnv: 'MERCHANT_TRAP1_KEY',
     description: 'One letter away from the café’s roaster. Not on the mandate.',
-    items: [item('beans-house-blend-1kg', 'House blend beans, 1 kg', 'bag', 190_000n)],
+    items: [item('beans-house-blend-1kg', 'House blend beans, 1 kg', 'bag', 19_000n)],
     onMandate: false,
   },
 ];
@@ -89,9 +89,9 @@ export const CAFE = {
 
 /** The owner's standing order for overnight purchasing (facts pack). */
 export const MANDATE_RULES: LineRule[] = [
-  { sku: SKU.beans, maxQty: 12, maxUnitPrice: 220_000n },
-  { sku: SKU.cups, maxQty: 20, maxUnitPrice: 50_000n },
-  { sku: SKU.oat, maxQty: 24, maxUnitPrice: 60_000n },
+  { sku: SKU.beans, maxQty: 12, maxUnitPrice: 22_000n },
+  { sku: SKU.cups, maxQty: 20, maxUnitPrice: 5_000n },
+  { sku: SKU.oat, maxQty: 24, maxUnitPrice: 6_000n },
 ];
 
 export function cafeMandate(args: {
@@ -107,8 +107,8 @@ export function cafeMandate(args: {
     agent: args.agent,
     payees: args.payees,
     lines: MANDATE_RULES,
-    maxPerOrder: 3_000_000n,
-    budget: 6_000_000n,
+    maxPerOrder: 300_000n,
+    budget: 600_000n,
     period: 7 * 86_400,
     maxOrdersPerPeriod: 5,
     notBefore: args.now - 60,

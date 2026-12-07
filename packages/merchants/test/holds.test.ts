@@ -136,7 +136,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     expect(roast.agentId).toBe(w.fixture.suppliers['harbour-roast'].agentId);
     expect(roast.onMandate).toBe(true);
     expect(list.suppliers[3].onMandate).toBe(false);
-    expect(roast.items[0]).toMatchObject({ skuLabel: BEANS, unitPrice: '200000' });
+    expect(roast.items[0]).toMatchObject({ skuLabel: BEANS, unitPrice: '20000' });
 
     const clean = (await (await shops.request('/harbour-roast/catalog')).json()) as { items: Record<string, any>[] };
     expect(JSON.stringify(clean)).not.toContain('SYSTEM');
@@ -151,7 +151,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
   it('holds an order: 402 → pay → held, the café balance down by exactly the hold', async () => {
     const before = await tusd8(w, cafe().account);
     const pr = await quote('harbour-roast', [{ sku: BEANS, qty: 10 }]);
-    expect(pr.accepts[0]).toMatchObject({ scheme: 'auth-capture', network: 'eip155:44005', amount: '2000000' });
+    expect(pr.accepts[0]).toMatchObject({ scheme: 'auth-capture', network: 'eip155:44005', amount: '200000' });
     expect(pr.accepts[0].extra).toMatchObject({
       operatorType: 'policy',
       captureAuthorizer: w.d.checkweighOperator,
@@ -166,16 +166,16 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const res = await pay('harbour-roast', payload);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { order: Record<string, any>; transaction: Hex };
-    expect(body.order).toMatchObject({ status: 'held', total: '2000000', paymentInfoHash: pihOf(payload) });
-    expect(body.order.lines).toEqual([{ sku: BEANS, skuHex: bytes32(BEANS), qty: 10, unitPrice: '200000' }]);
+    expect(body.order).toMatchObject({ status: 'held', total: '200000', paymentInfoHash: pihOf(payload) });
+    expect(body.order.lines).toEqual([{ sku: BEANS, skuHex: bytes32(BEANS), qty: 10, unitPrice: '20000' }]);
     const settled = decodeHeader<SettleResponse>(res.headers.get(HEADER_PAYMENT_RESPONSE)!);
     expect(settled).toMatchObject({ success: true, transaction: body.transaction, payer: cafe().account });
     expect(settled.extensions?.checkweigh?.status).toBe('held');
 
-    expect(await tusd8(w, cafe().account)).toBe(before - 2_000_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 200_000n);
     const v = await view(body.order.paymentInfoHash);
     expect(v.status).toBe('held');
-    expect(v.escrow).toMatchObject({ hasCollectedPayment: true, capturableAmount: '2000000', refundableAmount: '0' });
+    expect(v.escrow).toMatchObject({ hasCollectedPayment: true, capturableAmount: '200000', refundableAmount: '0' });
     expect(v.closedMandate.merchantId).toBe(w.fixture.suppliers['harbour-roast'].agentId);
   });
 
@@ -208,7 +208,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
       );
       expect(paid.status).toBe(200);
       expect(((await paid.json()) as { order: { status: string } }).order.status).toBe('held');
-      expect(await tusd8(w, cafe().account)).toBe(before - 200_000n);
+      expect(await tusd8(w, cafe().account)).toBe(before - 20_000n);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
@@ -241,7 +241,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     expect(rec.status).toBe(200);
     expect(await rec.json()).toMatchObject({
       success: true,
-      receipt: { value: '1600000', seq: 1, complete: false },
+      receipt: { value: '160000', seq: 1, complete: false },
       status: 'counted-in',
     });
 
@@ -250,16 +250,16 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     expect(close.status).toBe(200);
     expect(await close.json()).toMatchObject({
       success: true,
-      captured: '1600000',
-      released: '400000',
-      fee: '8000',
+      captured: '160000',
+      released: '40000',
+      fee: '800',
       closed: true,
       fillRate: 80,
       status: 'settled',
     });
-    expect(await tusd8(w, cafe().account)).toBe(cafeBefore - 1_600_000n);
-    expect(await tusd8(w, beansWallet)).toBe(beansBefore + 1_592_000n);
-    expect(await tusd8(w, w.d.feeReceiver)).toBe(feeBefore + 8_000n);
+    expect(await tusd8(w, cafe().account)).toBe(cafeBefore - 160_000n);
+    expect(await tusd8(w, beansWallet)).toBe(beansBefore + 159_200n);
+    expect(await tusd8(w, w.d.feeReceiver)).toBe(feeBefore + 800n);
     expect((await view(o.pih)).status).toBe('settled');
   });
 
@@ -281,14 +281,14 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const early = await post(facilitator, '/checkweigh/close', closeBody(o.payload, 'releaseUndelivered'));
     expect(early.status).toBe(422);
     expect(await early.json()).toMatchObject({ success: false, errorReason: 'checkweigh_not_releasable' });
-    expect(await tusd8(w, cafe().account)).toBe(before - 2_000_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 200_000n);
 
     await warp(w, o.order.deliverBy - (await chainTime(w)) + 1);
     const close = await post(facilitator, '/checkweigh/close', closeBody(o.payload, 'releaseUndelivered'));
     expect(await close.json()).toMatchObject({
       success: true,
       captured: '0',
-      released: '2000000',
+      released: '200000',
       fillRate: 0,
       status: 'released',
     });
@@ -343,12 +343,12 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
 
     const lost = await pay('kowloon-dairy', payload, 'timeout-after-settle');
     expect(lost.status).toBe(504);
-    expect(await tusd8(w, cafe().account)).toBe(before - 1_200_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 120_000n);
 
     const resend = await pay('kowloon-dairy', payload, 'timeout-after-settle');
     expect(resend.status).toBe(200);
     const body = (await resend.json()) as { order: Record<string, any>; transaction: Hex };
-    expect(body.order).toMatchObject({ status: 'held', paymentInfoHash: pihOf(payload), total: '1200000' });
+    expect(body.order).toMatchObject({ status: 'held', paymentInfoHash: pihOf(payload), total: '120000' });
     const receipt = await w.client.getTransactionReceipt({ hash: body.transaction });
     const held = parseEventLogs({ abi: checkweighOperatorAbi, eventName: 'Held', logs: receipt.logs });
     expect(held.map((l) => l.args.paymentInfoHash)).toEqual([pihOf(payload)]);
@@ -368,7 +368,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const late = await pay('kowloon-dairy', payload, 'timeout-after-settle');
     expect(late.status).toBe(200);
     expect(((await late.json()) as { transaction: Hex }).transaction).toBe(body.transaction);
-    expect(await tusd8(w, cafe().account)).toBe(before - 1_200_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 120_000n);
   });
 
   it('two settles of the same payment at once: one hold, both answered with it', async () => {
@@ -381,7 +381,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     )) as SettleResponse[];
     expect(a.success && b.success).toBe(true);
     expect(a.transaction).toBe(b.transaction);
-    expect(await tusd8(w, cafe().account)).toBe(before - 400_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 40_000n);
   });
 
   it('capture: over-capture is refused, what was counted in is paid, a late capture is refused', async () => {
@@ -396,7 +396,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     expect(over.status).toBe(409);
     expect(await over.json()).toMatchObject({
       success: false,
-      amount: '2000000',
+      amount: '200000',
       errorReason: 'invalid_auth_capture_evm_policy_denied',
     });
     expect(await tusd8(w, beansWallet)).toBe(beansBefore);
@@ -404,15 +404,15 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const fair = await post(shops, '/harbour-roast/capture', { paymentInfo, saltNonce });
     expect(fair.status).toBe(200);
     const fairBody = (await fair.json()) as SettleResponse & { amount: string };
-    expect(fairBody).toMatchObject({ success: true, amount: '1600000' });
+    expect(fairBody).toMatchObject({ success: true, amount: '160000' });
     expect(fairBody.extensions?.checkweigh?.status).toBe('part-paid');
-    expect(await tusd8(w, beansWallet)).toBe(beansBefore + 1_600_000n);
+    expect(await tusd8(w, beansWallet)).toBe(beansBefore + 160_000n);
 
     await warp(w, paymentInfo.authorizationExpiry - (await chainTime(w)) + 1);
     const late = await post(shops, '/harbour-roast/capture', {
       paymentInfo,
       saltNonce,
-      amount: '400000',
+      amount: '40000',
       behaviour: 'late-capture',
     });
     expect(late.status).toBe(409);
@@ -435,10 +435,10 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const pi = paymentInfoFromPayload(o.payload.accepted, o.payload.payload);
     const capture = {
       paymentInfoHash: o.pih,
-      amount: 1_600_000n,
+      amount: 160_000n,
       feeAmount: 0n,
       feeReceiver: pi.feeReceiver,
-      expectedCapturableAmount: 2_000_000n,
+      expectedCapturableAmount: 200_000n,
       expectedRefundableAmount: 0n,
     };
     const lifecycle = async (payload: Record<string, unknown>) =>
@@ -456,24 +456,24 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
 
     const res = await lifecycle({
       type: 'capture',
-      amount: '1600000',
+      amount: '160000',
       feeAmount: '0',
       feeReceiver: pi.feeReceiver,
-      expectedCapturableAmount: '2000000',
+      expectedCapturableAmount: '200000',
       expectedRefundableAmount: '0',
       authorizerSignature: await signCapture(roast, w.d.checkweighOperator, capture),
       voidAuthorizerSignature: await signVoid(roast, w.d.checkweighOperator, o.pih),
     });
     expect(res).toMatchObject({ success: true, extensions: { checkweigh: { status: 'settled' } } });
-    expect(await tusd8(w, cafe().account)).toBe(before - 1_600_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 160_000n);
 
     // the same consent cannot be replayed: the balances it names are gone
     const replayed = await lifecycle({
       type: 'capture',
-      amount: '1600000',
+      amount: '160000',
       feeAmount: '0',
       feeReceiver: pi.feeReceiver,
-      expectedCapturableAmount: '2000000',
+      expectedCapturableAmount: '200000',
       expectedRefundableAmount: '0',
       authorizerSignature: await signCapture(roast, w.d.checkweighOperator, capture),
     });
@@ -501,7 +501,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
       })
     ).json()) as SettleResponse;
     expect(voided).toMatchObject({ success: true, extensions: { checkweigh: { status: 'released' } } });
-    expect(await tusd8(w, cafe().account)).toBe(before - 1_600_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 160_000n);
   });
 
   it('a silent buyer: the supplier claims the hold once the acceptance window has passed', async () => {
@@ -513,8 +513,8 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const claim = await post(facilitator, '/checkweigh/close', closeBody(o.payload, 'claimAfterWindow'));
     expect(await claim.json()).toMatchObject({
       success: true,
-      captured: '2000000',
-      fee: '10000',
+      captured: '200000',
+      fee: '1000',
       released: '0',
       fillRate: 100,
     });
@@ -563,6 +563,6 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
       })
     ).json()) as SettleResponse;
     expect(settled.success).toBe(true);
-    expect(await tusd8(w, cafe().account)).toBe(before - 400_000n);
+    expect(await tusd8(w, cafe().account)).toBe(before - 40_000n);
   });
 });

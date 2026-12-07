@@ -55,7 +55,7 @@ const MODE = (process.env.MODE ?? 'local') as 'local' | 'live';
 const RPC_URL = process.env.RPC_URL ?? 'http://127.0.0.1:8547';
 const DEPLOYMENT = process.env.DEPLOYMENT ?? (MODE === 'live' ? 'deployments/aevum-testnet.json' : 'deployments/local.json');
 const APP_URL = process.env.APP_URL; // public base URL of the web app, used in supplier registration files
-const CAFE_TUSD8 = BigInt(process.env.CAFE_TUSD8 ?? (MODE === 'live' ? '3000000' : '20000000'));
+const CAFE_TUSD8 = BigInt(process.env.CAFE_TUSD8 ?? (MODE === 'live' ? '300000' : '2000000'));
 const FIXTURE = DEPLOYMENT.replace(/\.json$/, '.fixture.json');
 const TUSD8_WHALE: Address = '0x693E322361bdBC101F4028596e89aAcE407Bb09f';
 

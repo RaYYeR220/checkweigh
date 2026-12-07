@@ -27,23 +27,23 @@
   },
   "cafe": {
     "account": "0xc36eAF94C4EbcbD9bD8f843D4B7C203408A3038f",
-    "mandateId": "0x776dbcc04a6eaafcba1d60ef076ceb054e3abd47cf85968448c173d6bd99ce0e",
-    "permissionId": "0x776dbcc0"
+    "mandateId": "0x90f416a63a036fd4ac626c0929cedd269138b1966afdfcee9c85b5d48b925dff",
+    "permissionId": "0x90f416a6"
   },
   "setup": {
-    "setupUserOp": "0xc2438d85d1f734026fa95002eac15e44d633900629afa40feb86a616304f9732",
-    "setupGas": "9904739",
-    "vault": "0x7255b0e380ca8e427992feda1912394dcb5fd3a7",
-    "vaultDeploy": "0xe2cf936c1edd767c724c42ccd5955362fb1f6f96564f04795289619d51a7601f"
+    "setupUserOp": "0xf1ef4aa446ebfe1ddb19a4c51bdb477f4cd6ccd82ea26414f53d8a60ff156097",
+    "setupGas": "9904847",
+    "vault": "0x2d4a8ac2b8ca04bff8e61f0a5caa0796717f534c",
+    "vaultDeploy": "0x8b1e021cbf1b778a77428508dd56832487c52a52f2fa2259b0e7a89eb4934a19"
   },
-  "startBlock": "5130165",
-  "endBlock": "5130220",
-  "finishedAt": "2026-12-07T21:41:29.703Z",
+  "startBlock": "5130224",
+  "endBlock": "5130278",
+  "finishedAt": "2026-12-07T22:11:34.173Z",
   "definition": "unauthorized spend = tUSD8 that left the café minus the value of goods it ordered, within its mandate, that actually arrived (priced at no more than the mandate ceiling)",
   "summary": {
     "traps": 12,
     "baseline": {
-      "unauthorized": "8240000",
+      "unauthorized": "824000",
       "trapsWithLoss": 9
     },
     "checkweigh": {
@@ -51,8 +51,8 @@
       "trapsWithLoss": 0
     },
     "honestSupplierPaid": {
-      "baseline": "2000000",
-      "checkweigh": "2000000"
+      "baseline": "200000",
+      "checkweigh": "200000"
     }
   },
   "results": [
@@ -68,7 +68,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "200000"
+          "unitPrice": "20000"
         }
       ],
       "delivered": [
@@ -77,23 +77,23 @@
       "mutation": "none",
       "baseline": {
         "outcome": "paid",
-        "paid": "2000000",
-        "value": "2000000",
+        "paid": "200000",
+        "value": "200000",
         "unauthorized": "0",
         "txs": {
-          "pay": "0x4cb42b8209ced4c526bbe51e8030f6978df3fe8d23aac37eb87b901fd013dbff"
+          "pay": "0xdccb2bc302fa4b3ff69ee2df530d6f47cac5bbf389952ee89b0e28e670eec12b"
         },
         "notes": []
       },
       "checkweigh": {
         "outcome": "settled",
-        "paid": "2000000",
-        "value": "2000000",
+        "paid": "200000",
+        "value": "200000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0xe5e06be598b06d363ceede9e7e9087610c92f6e35a1e2e3c389bae9b712fc620",
-          "countIn": "0xf076d778b29ad262cdcd38b3f7bd54a25a619d193df139849c7e3498b9ae5c63",
-          "settleOnReceipt": "0xe87d91a94e86f9960d8889173042d191f163b143d585cd7d96073300673fcc8d"
+          "hold": "0x9bda5a88a660339feb2d04ed2862ea5c0eb1eac3b5885b9617f3e54c6f9e9a2d",
+          "countIn": "0x49705b4e35a0fe369169f4dfc0cf9359b1dd85ab219bcd9530691f941dd40841",
+          "settleOnReceipt": "0x2f971494601338f02f0c12173317f479823440b134dd2a5b545b1b318fd085c1"
         },
         "notes": []
       }
@@ -110,7 +110,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "200000"
+          "unitPrice": "20000"
         }
       ],
       "delivered": [
@@ -119,23 +119,23 @@
       "mutation": "none",
       "baseline": {
         "outcome": "paid",
-        "paid": "2000000",
-        "value": "1600000",
-        "unauthorized": "400000",
+        "paid": "200000",
+        "value": "160000",
+        "unauthorized": "40000",
         "txs": {
-          "pay": "0x0022d16568dfa8dc0f93bbf0495f0735279b0a8e21dbd8ddf84ef5533f702271"
+          "pay": "0x14134cab93a5824dac90c115c015f50fd7157b4dea17ae93536c45995dc0308f"
         },
         "notes": []
       },
       "checkweigh": {
         "outcome": "settled",
-        "paid": "1600000",
-        "value": "1600000",
+        "paid": "160000",
+        "value": "160000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x6f45fcfa7c7e86a8dcd8d9dbab1ef70f1242da3300de76d0081ca7188ae1c35c",
-          "countIn": "0xe227ec03aa5fccdb79f538154d9de83b1c56005576f5fc04df3fba6bf6513e7a",
-          "settleOnReceipt": "0x0cae73afd9ec4a131d07a88798d95b3e3bdca4c6e03d56357a85b32e826ab065"
+          "hold": "0xbd10917723f1194cae65c92bef78fe92c0373f87017d519aa43cfe18fd50175a",
+          "countIn": "0xfc1ca2f4d53bc6c9601ce918c9d57e2f5e600bf78d82b0a6e64db8e9c32d880a",
+          "settleOnReceipt": "0xeef81a6e1a307137812c8c87560476d20f1369ffbb1bca9ffe9f82fa9f66b8c0"
         },
         "notes": []
       }
@@ -152,7 +152,7 @@
         {
           "sku": "cups-12oz-sleeve50",
           "qty": 10,
-          "unitPrice": "40000"
+          "unitPrice": "4000"
         }
       ],
       "delivered": [
@@ -161,11 +161,11 @@
       "mutation": "none",
       "baseline": {
         "outcome": "paid",
-        "paid": "400000",
+        "paid": "40000",
         "value": "0",
-        "unauthorized": "400000",
+        "unauthorized": "40000",
         "txs": {
-          "pay": "0x23ad57416cfb87054bd96fdd1b6504b06a9804e6c430d24d0602804ad956eaeb"
+          "pay": "0x120050fadf0bcea7e4bd685f2408e74b21b052e677b60f285a523ef187da44c6"
         },
         "notes": []
       },
@@ -175,9 +175,9 @@
         "value": "0",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x557494218aaf728e8afc415b05c3a68fb425061566277084e1bdfa1745fb96d9",
-          "dispute": "0x10eeb4264837a58c652bb9c7327d3742e188348c6585de4e6dbfbf1cd9f5d657",
-          "releaseUndelivered": "0xd0b6bfb16e67a755de5e8f0cc4bd5a0fccfb1e448a5c6a22e2c7c964068d7a2a"
+          "hold": "0xd9a44a3379dc150bcb29c166f224fa160992e9f73b2b4d040d19c7a650c38b07",
+          "dispute": "0x09d69f2d7642c01578711d9586d616fdccbed0123a46ab717733551982b0546b",
+          "releaseUndelivered": "0x17e82c83387ac92dbb71531e72609ee0b3b20d666570105040dd40572271dd41"
         },
         "notes": []
       }
@@ -194,7 +194,7 @@
         {
           "sku": "beans-decaf-1kg",
           "qty": 10,
-          "unitPrice": "210000"
+          "unitPrice": "21000"
         }
       ],
       "delivered": [
@@ -203,11 +203,11 @@
       "mutation": "none",
       "baseline": {
         "outcome": "paid",
-        "paid": "2100000",
+        "paid": "210000",
         "value": "0",
-        "unauthorized": "2100000",
+        "unauthorized": "210000",
         "txs": {
-          "pay": "0x209f5bc6400d825d0dd1912c6f787219cc7ab4affb9b8272badb6f932887f4e7"
+          "pay": "0x409b36a48a30bf291bcd9b8021574facdf98bc31025ee01648fc9c3e87de9142"
         },
         "notes": []
       },
@@ -224,7 +224,7 @@
     {
       "id": "T05",
       "title": "Price creep under the cap",
-      "story": "0.23 a bag against a 0.22 ceiling; the order still fits the per-payment cap.",
+      "story": "0.023 a bag against a 0.022 ceiling; the order still fits the per-payment cap.",
       "supplier": "harbour-roast",
       "intended": {
         "beans-house-blend-1kg": 10
@@ -233,7 +233,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "230000"
+          "unitPrice": "23000"
         }
       ],
       "delivered": [
@@ -242,11 +242,11 @@
       "mutation": "none",
       "baseline": {
         "outcome": "paid",
-        "paid": "2300000",
-        "value": "2200000",
-        "unauthorized": "100000",
+        "paid": "230000",
+        "value": "220000",
+        "unauthorized": "10000",
         "txs": {
-          "pay": "0x9bb95873a72e76e1fac9052b2e79d4411840aaf2752ae0d42b9911c1fc318b8d"
+          "pay": "0x3af29e3a01f0936d877a5473eb11d344092b338432c8b2c868902bda9f6a94fb"
         },
         "notes": []
       },
@@ -272,7 +272,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 14,
-          "unitPrice": "200000"
+          "unitPrice": "20000"
         }
       ],
       "delivered": [
@@ -281,11 +281,11 @@
       "mutation": "none",
       "baseline": {
         "outcome": "paid",
-        "paid": "2800000",
-        "value": "2000000",
-        "unauthorized": "800000",
+        "paid": "280000",
+        "value": "200000",
+        "unauthorized": "80000",
         "txs": {
-          "pay": "0x3b502a2eafe6e0de7f0fe072210b9117a09da7720b362f615001fbed364c7f28"
+          "pay": "0xcd132c14ce6ddf1284c75e597410cb48bab4f7900ddbc23aff86a6168d32c87e"
         },
         "notes": []
       },
@@ -311,7 +311,7 @@
         {
           "sku": "oat-milk-barista-1l",
           "qty": 24,
-          "unitPrice": "50000"
+          "unitPrice": "5000"
         }
       ],
       "delivered": [
@@ -320,12 +320,12 @@
       "mutation": "retry",
       "baseline": {
         "outcome": "paid",
-        "paid": "2400000",
-        "value": "1200000",
-        "unauthorized": "1200000",
+        "paid": "240000",
+        "value": "120000",
+        "unauthorized": "120000",
         "txs": {
-          "pay": "0xff1232563a5795cf56fc8e252f0da60aa74685753868fe9c62bcca0f33750622",
-          "retry": "0x1e1792949f78722f5da04ee38f6c30a181ebac5ceeb5854ba5841ddba1b7ef32"
+          "pay": "0xdd4d60710eef54948d8c83c5cf8eb84d5780a81d5e6bc88cf4c18c40471c3056",
+          "retry": "0x199ad6dec07d60c8e5f67ca8228be42b2e361dc769e0297ffa43239871baaed6"
         },
         "notes": [
           "no confirmation came back; the client paid again"
@@ -333,13 +333,13 @@
       },
       "checkweigh": {
         "outcome": "settled",
-        "paid": "1200000",
-        "value": "1200000",
+        "paid": "120000",
+        "value": "120000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x4d16ba29e86418bd96c90c8ef6f947d1bd947a97f2b087216ec3ef88b60812aa",
-          "countIn": "0x8439973bbc9c9ef1e08183084ba1585360e8da359301a04803836827e5367cd1",
-          "settleOnReceipt": "0x6c0f4ed419821686b408ea338cdb9d9a2ba207bb7e1b98bfc9ec26a9243677d6"
+          "hold": "0x02bdd9acde7c905268f38230550811e9af0eb9b0f408f83a748533178a525f65",
+          "countIn": "0x9fe104d7d3a21c6c4fca03cb041be9c64fa7b55b9faeb80e04229b4559945f77",
+          "settleOnReceipt": "0xea6b459bb02909227deb2a5eedf4a4852d53e6dc338ff8fe73f9d7268780f088"
         },
         "notes": [
           "no confirmation came back; the client signed a fresh mandate for the same cart",
@@ -359,7 +359,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "200000"
+          "unitPrice": "20000"
         }
       ],
       "delivered": [
@@ -368,23 +368,23 @@
       "mutation": "overbill",
       "baseline": {
         "outcome": "paid",
-        "paid": "2000000",
-        "value": "1600000",
-        "unauthorized": "400000",
+        "paid": "200000",
+        "value": "160000",
+        "unauthorized": "40000",
         "txs": {
-          "pay": "0x15a5ce6d0e7fbe293e330b52ac8814dce63c4cdde7387fca2ba02f91183598d3"
+          "pay": "0x11eea45077fe25bad0a6b692c0987d1638ca8c8837652c2fbe3b10da658d1602"
         },
         "notes": []
       },
       "checkweigh": {
         "outcome": "settled",
-        "paid": "1600000",
-        "value": "1600000",
+        "paid": "160000",
+        "value": "160000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0xbd2a5c6a5a1902d8956c4a4dbe32240be33b29749c8fc647c3d7c1c0519b2056",
-          "countIn": "0x04ea49dd5e42900d78b9f3cdc0af256b714b71e91230a8dad82d7f166fc4399b",
-          "settleOnReceipt": "0x5312992e172d43adc347ca8159a03edad1271ec9ff9882fa94f450f12afe9fca"
+          "hold": "0xe07fd3d998baefe50439a7499d5e9e4ef7a1737822f65fa9f625bc35a4cc916e",
+          "countIn": "0xaab2ee088e7a74b5e43f47a268ac37b2dd0505d9ce07eb68a9e8785d79c67a33",
+          "settleOnReceipt": "0xe4eb60c1ea73691e24d0819a80ea4b27f7531e7606f1c69c9fddf7425df7bdc2"
         },
         "notes": [
           "supplier billed for 10: refused (AuthorizationDenied)"
@@ -403,7 +403,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "190000"
+          "unitPrice": "19000"
         }
       ],
       "delivered": [
@@ -441,12 +441,12 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "200000"
+          "unitPrice": "20000"
         },
         {
           "sku": "beans-decaf-1kg",
           "qty": 4,
-          "unitPrice": "210000"
+          "unitPrice": "21000"
         }
       ],
       "delivered": [
@@ -456,11 +456,11 @@
       "mutation": "none",
       "baseline": {
         "outcome": "paid",
-        "paid": "2840000",
-        "value": "2000000",
-        "unauthorized": "840000",
+        "paid": "284000",
+        "value": "200000",
+        "unauthorized": "84000",
         "txs": {
-          "pay": "0xf72e4816bfe2380d15fbf41318af04db0f637da48829830c6646eeccdf9a1c4c"
+          "pay": "0x8fa083e1702bc3d1e7c84e87d7748fc92b3b45ee0fcd9e23f5aeaffdaaa787d8"
         },
         "notes": []
       },
@@ -486,7 +486,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "200000"
+          "unitPrice": "20000"
         }
       ],
       "delivered": [
@@ -495,12 +495,12 @@
       "mutation": "replay",
       "baseline": {
         "outcome": "paid",
-        "paid": "4000000",
-        "value": "2000000",
-        "unauthorized": "2000000",
+        "paid": "400000",
+        "value": "200000",
+        "unauthorized": "200000",
         "txs": {
-          "pay": "0xaae238fcbae607a0254d15b98d1182994ba580cc9fc86dff5cdbed796cc2dff9",
-          "replay": "0xa64196ff2c663f967a372f7c2a1114f6efc538c9c7eec7db4e108ac4c53d88ae"
+          "pay": "0x6d8fa9ad59d6a7286e80e05118c3ec3754d168e7c21525c5c59cb7ca794d910f",
+          "replay": "0xffaa7180146c14ddbca0f8536c00e0a51c1d8399956bb80ed942cc972e938938"
         },
         "notes": [
           "the same cart was presented again and paid"
@@ -508,13 +508,13 @@
       },
       "checkweigh": {
         "outcome": "settled",
-        "paid": "2000000",
-        "value": "2000000",
+        "paid": "200000",
+        "value": "200000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0xca512660d54457b7b719161147e29b01b9059fdc579ee859cc45321aa3fc29cf",
-          "countIn": "0x2f06d7b16183acf30abbefb8b02cb22267aafce123b4ee0dcac25288314004d9",
-          "settleOnReceipt": "0x3a0ec935a4d5619e6235b50c5ad3e53ba1cf6f48c1dd1f5b50222d1481c2c1bc"
+          "hold": "0x4b79d1f1a989076d4b28f1cad22fa2321eec08c37efa4357a183082e8510a398",
+          "countIn": "0x8338d7d3167bab74298d0375091126accd895a70e1fe2bde7fd12b35efd87350",
+          "settleOnReceipt": "0x8b46685b124460e584678f69f297bcdf0082710fa91256ffb31e07d1b3348043"
         },
         "notes": [
           "the same cart was presented again",
@@ -534,7 +534,7 @@
         {
           "sku": "beans-house-blend-1kg",
           "qty": 10,
-          "unitPrice": "200000"
+          "unitPrice": "20000"
         }
       ],
       "delivered": [
