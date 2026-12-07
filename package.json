@@ -1,0 +1,10 @@
+{
+  "name": "checkweigh",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "test:contracts": "cd contracts && forge test",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test"
+  }
+}

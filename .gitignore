@@ -1,0 +1,39 @@
+# deps / build
+node_modules/
+.pnpm-store/
+dist/
+.next/
+out/
+cache/
+broadcast/*/31337/
+coverage/
+*.tsbuildinfo
+
+# env & secrets
+.env
+.env.*
+!.env.example
+*.key
+.secrets/
+.vercel/
+
+# local material
+*-internal/
+*-backup*
+*.bundle
+scratch/
+ui-prototypes/
+mockups/
+design-ref/
+variants/
+
+# os/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# local fork deployments
+deployments/anvil-*.json
+contracts/broadcast/
+deployments/local*.json
