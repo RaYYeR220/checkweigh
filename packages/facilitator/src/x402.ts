@@ -147,6 +147,11 @@ interface Collect {
   coHash: Hex;
   present: Call;
   authorize: Call;
+  validBefore: number;
+  validAfter: string;
+  maxTimeoutSeconds: number;
+  captureDeadline: number;
+  refundDeadline: number;
 }
 
 type Rejected = { reason: string; payer?: Address; pih?: Hex; pmHash?: Hex };
@@ -189,14 +194,6 @@ async function prepareCollect(ctx: Ctx, pp: PaymentPayload, req: PaymentRequirem
   if (bad) return { reason: bad, payer };
 
   const x = req.extra;
-  const now = await chainNow(ctx.client);
-  const validBefore = Number(a.validBefore);
-  if (x.captureDeadline <= now + SKEW) return { reason: R.captureExpired, payer };
-  if (x.refundDeadline < x.captureDeadline || now + req.maxTimeoutSeconds > x.captureDeadline || validBefore > x.captureDeadline) {
-    return { reason: R.ordering, payer };
-  }
-  if (validBefore <= now + SKEW) return { reason: R.authExpired, payer };
-  if (a.validAfter !== '0') return { reason: Number(a.validAfter) > now ? R.notYetValid : R.format, payer };
   if (!eq(a.to, d.erc3009Collector)) return { reason: R.collector, payer };
   if (a.value !== req.amount) return { reason: R.amount, payer };
 
@@ -216,6 +213,11 @@ async function prepareCollect(ctx: Ctx, pp: PaymentPayload, req: PaymentRequirem
     pmHash,
     checkout,
     coHash: checkoutHash(checkout),
+    validBefore: Number(a.validBefore),
+    validAfter: a.validAfter,
+    maxTimeoutSeconds: req.maxTimeoutSeconds,
+    captureDeadline: x.captureDeadline,
+    refundDeadline: x.refundDeadline,
     present: {
       target: d.mandateRegistry,
       callData: encodeFunctionData({
@@ -233,6 +235,22 @@ async function prepareCollect(ctx: Ctx, pp: PaymentPayload, req: PaymentRequirem
       }),
     },
   };
+}
+
+/**
+ * Deadline ordering and the authorization's time window, against chain time. Kept apart from the static checks
+ * so that a payment which was already collected is recognised before its signature window is looked at: a late
+ * retry gets its hold back, not "expired".
+ */
+async function checkTiming(ctx: Ctx, c: Collect): Promise<string | undefined> {
+  const now = await chainNow(ctx.client);
+  if (c.captureDeadline <= now + SKEW) return R.captureExpired;
+  if (c.refundDeadline < c.captureDeadline || now + c.maxTimeoutSeconds > c.captureDeadline || c.validBefore > c.captureDeadline) {
+    return R.ordering;
+  }
+  if (c.validBefore <= now + SKEW) return R.authExpired;
+  if (c.validAfter !== '0') return Number(c.validAfter) > now ? R.notYetValid : R.format;
+  return undefined;
 }
 
 const isRejected = <T extends object>(r: T | Rejected): r is Rejected => 'reason' in r;
@@ -272,6 +290,8 @@ export async function verify(ctx: Ctx, body: FacilitatorRequest): Promise<Verify
   if (isLifecyclePayload(body.paymentPayload)) return verifyLifecycle(ctx, body.paymentPayload, body.paymentRequirements);
   const c = await prepareCollect(ctx, body.paymentPayload as PaymentPayload, body.paymentRequirements);
   if (isRejected(c)) return { isValid: false, invalidReason: c.reason, payer: c.payer };
+  const late = await checkTiming(ctx, c);
+  if (late) return { isValid: false, invalidReason: late, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') };
   const reason = await simulate(ctx.relayer, [c.present, c.authorize]);
   if (reason) return { isValid: false, invalidReason: reason, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') };
   return { isValid: true, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'verified') };
@@ -290,12 +310,12 @@ export async function settle(ctx: Ctx, body: FacilitatorRequest): Promise<Settle
   const c = await prepareCollect(ctx, body.paymentPayload as PaymentPayload, body.paymentRequirements);
   if (isRejected(c)) return fail(c.reason, { payer: c.payer });
   const d = ctx.deployment;
-  const ok = (transaction: Hex | undefined): SettleResponse => ({
+  const ok = async (transaction: Hex | undefined): Promise<SettleResponse> => ({
     success: true,
     network: ctx.network,
     transaction,
     payer: c.payer,
-    extensions: ext(c.pih, c.pmHash, 'held'),
+    extensions: ext(c.pih, c.pmHash, await statusOf(ctx, c.pih)),
   });
 
   // Payment identity is on chain: a payment this closed mandate (or this cart) already funded is answered with
@@ -313,6 +333,8 @@ export async function settle(ctx: Ctx, body: FacilitatorRequest): Promise<Settle
   return ctx.relayer.exclusive(async () => {
     const before = await collectedEarlier();
     if (before.collected) return ok(await findHold(ctx, c.pih, c.pi.preApprovalExpiry));
+    const late = await checkTiming(ctx, c);
+    if (late) return fail(late, { payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') });
 
     const calls = before.presented ? [c.authorize] : [c.present, c.authorize];
     const r = await execute(ctx.relayer, calls);
@@ -480,7 +502,7 @@ async function prepareLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: Paym
   return { type: 'capture', payer, pi, pih, calls, amount };
 }
 
-async function lifecycleExt(ctx: Ctx, pih: Hex) {
+async function chainStatus(ctx: Ctx, pih: Hex) {
   const d = ctx.deployment;
   const [closed, escrow, receipt, isClosed] = await Promise.all([
     closedOf(ctx.client, d, pih),
@@ -488,7 +510,14 @@ async function lifecycleExt(ctx: Ctx, pih: Hex) {
     receiptOf(ctx.client, d, pih),
     operatorClosed(ctx.client, d, pih),
   ]);
-  return ext(pih, closed.paymentMandateHash, deriveStatus({ presented: closed.exists, escrow, receipt, closed: isClosed }));
+  return { paymentMandateHash: closed.paymentMandateHash, status: deriveStatus({ presented: closed.exists, escrow, receipt, closed: isClosed }) };
+}
+
+const statusOf = async (ctx: Ctx, pih: Hex) => (await chainStatus(ctx, pih)).status;
+
+async function lifecycleExt(ctx: Ctx, pih: Hex) {
+  const s = await chainStatus(ctx, pih);
+  return ext(pih, s.paymentMandateHash, s.status);
 }
 
 async function verifyLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: PaymentRequirements): Promise<VerifyResponse> {

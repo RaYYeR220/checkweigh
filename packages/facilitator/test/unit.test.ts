@@ -34,7 +34,7 @@ const KEY = `0x${'42'.repeat(32)}` as Hex;
 
 describe('revert decoding', () => {
   const err = (abi: readonly unknown[], errorName: string, args?: readonly unknown[]) =>
-    encodeErrorResult({ abi: abi as never, errorName, args: args as never });
+    encodeErrorResult({ abi, errorName, args } as never);
 
   it('names mandate violations with the offending detail', () => {
     expect(reasonFromRevert(err(mandateRegistryAbi, 'LineNotAllowed', [bytes32('beans-decaf-1kg')]))).toBe(
