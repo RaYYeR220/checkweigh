@@ -10,7 +10,8 @@
     "bootstrap": "tsx scripts/bootstrap.ts",
     "serve": "tsx scripts/serve.ts",
     "verify:onchain": "tsx scripts/verify-onchain.ts",
-    "trap-pack": "tsx eval/trap-pack.ts"
+    "trap-pack": "tsx eval/trap-pack.ts",
+    "render:docs": "tsx scripts/render-docs.ts"
   },
   "devDependencies": {
     "@checkweigh/demo": "workspace:*",
