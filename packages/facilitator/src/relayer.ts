@@ -36,7 +36,8 @@ export class ReceiptTimeoutError extends Error {
 /** One queue per signing address in this process, shared by every app that relays with that key. */
 const queues = new Map<string, Promise<unknown>>();
 
-const NONCE_ERROR = /nonce too low|nonce too high|invalid nonce|already known|replacement transaction underpriced|nonce has already been used/i;
+const NONCE_ERROR =
+  /nonce too low|nonce too high|invalid nonce|already known|replacement transaction underpriced|nonce has already been used/i;
 
 const messageChain = (err: unknown): string => {
   const parts: string[] = [];

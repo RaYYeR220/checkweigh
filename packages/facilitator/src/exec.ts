@@ -88,9 +88,7 @@ export async function gasFor(relayer: Relayer, tx: { to: Address; data: Hex }): 
   }
 }
 
-export type ExecResult =
-  | { ok: true; receipt: TransactionReceipt }
-  | { ok: false; reason: string; transaction?: Hex };
+export type ExecResult = { ok: true; receipt: TransactionReceipt } | { ok: false; reason: string; transaction?: Hex };
 
 /**
  * Simulate, then send and wait. Must run inside `relayer.exclusive`. A reverted simulation never reaches the

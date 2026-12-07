@@ -139,7 +139,8 @@ export function paymentInfoFromJson(j: unknown): PaymentInfo {
 export const parseUint = uint;
 export const parseAddress = address;
 
-export const isBytes32 = (v: unknown): v is Hex => typeof v === 'string' && isHex(v, { strict: true }) && size(v) === 32;
+export const isBytes32 = (v: unknown): v is Hex =>
+  typeof v === 'string' && isHex(v, { strict: true }) && size(v) === 32;
 export const isSignature = (v: unknown): v is Hex => typeof v === 'string' && isHex(v, { strict: true }) && size(v) > 0;
 
 /** JSON.stringify replacer for bigints. */

@@ -75,7 +75,8 @@ forkSuite('bundler: hybrid owner operations through viem createBundlerClient', (
       signUserOperation: async (op) => {
         const full = { ...op, sender: w.fixture.cafe.account } as UserOp;
         if (opts.ecdsaOnly) return owner.sign({ hash: userOpHash(full) });
-        return (await signOwnerUserOp(full, { ecdsa: (hash) => owner.sign({ hash }), pqSecretKey: pq.secretKey })).signature;
+        return (await signOwnerUserOp(full, { ecdsa: (hash) => owner.sign({ hash }), pqSecretKey: pq.secretKey }))
+          .signature;
       },
     });
   }
@@ -89,7 +90,10 @@ forkSuite('bundler: hybrid owner operations through viem createBundlerClient', (
           const p = (await bundlerClient.request({ method: 'pimlico_getUserOperationGasPrice' as never })) as {
             standard: { maxFeePerGas: Hex; maxPriorityFeePerGas: Hex };
           };
-          return { maxFeePerGas: BigInt(p.standard.maxFeePerGas), maxPriorityFeePerGas: BigInt(p.standard.maxPriorityFeePerGas) };
+          return {
+            maxFeePerGas: BigInt(p.standard.maxFeePerGas),
+            maxPriorityFeePerGas: BigInt(p.standard.maxPriorityFeePerGas),
+          };
         },
       },
     });

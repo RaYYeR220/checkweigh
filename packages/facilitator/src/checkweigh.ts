@@ -103,11 +103,19 @@ export function checkweighRoutes(ctx: Ctx) {
     const pih = paymentInfoHash(pi, d.authCaptureEscrow, ctx.chainId);
     const r = await relay(ctx, {
       target: d.checkweighOperator,
-      callData: encodeFunctionData({ abi: checkweighOperatorAbi, functionName: action, args: [pi, BigInt(b.saltNonce)] }),
+      callData: encodeFunctionData({
+        abi: checkweighOperatorAbi,
+        functionName: action,
+        args: [pi, BigInt(b.saltNonce)],
+      }),
     });
-    if (!r.ok) return c.json({ success: false, errorReason: r.reason, transaction: r.transaction, paymentInfoHash: pih }, 422);
+    if (!r.ok)
+      return c.json({ success: false, errorReason: r.reason, transaction: r.transaction, paymentInfoHash: pih }, 422);
     const logs = parseEventLogs({ abi: checkweighOperatorAbi, logs: r.receipt.logs }).filter(
-      (l) => l.address.toLowerCase() === d.checkweighOperator.toLowerCase() && 'paymentInfoHash' in l.args && l.args.paymentInfoHash === pih,
+      (l) =>
+        l.address.toLowerCase() === d.checkweighOperator.toLowerCase() &&
+        'paymentInfoHash' in l.args &&
+        l.args.paymentInfoHash === pih,
     );
     let captured = 0n;
     let fee = 0n;

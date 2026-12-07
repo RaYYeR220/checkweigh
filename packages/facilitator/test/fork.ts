@@ -11,14 +11,7 @@
  * pair, so the fork comes back to the bootstrapped state (time included) after every test.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import {
-  createPublicClient,
-  http,
-  parseAbi,
-  type Address,
-  type Hex,
-  type PublicClient,
-} from 'viem';
+import { createPublicClient, http, parseAbi, type Address, type Hex, type PublicClient } from 'viem';
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 import { describe } from 'vitest';
 import {
@@ -81,7 +74,8 @@ export function loadWorld() {
     transport: http(rpc),
   }) as PublicClient;
   const agent = privateKeyToAccount(need('AGENT_KEY'));
-  if (agent.address.toLowerCase() !== fixture.cafe.agent.toLowerCase()) throw new Error('AGENT_KEY is not the café agent');
+  if (agent.address.toLowerCase() !== fixture.cafe.agent.toLowerCase())
+    throw new Error('AGENT_KEY is not the café agent');
   return {
     rpc,
     d,
@@ -91,7 +85,9 @@ export function loadWorld() {
     relayerKey: need('FACILITATOR_KEY'),
     ownerKey: need('OWNER_KEY'),
     ownerPqSeed: need('OWNER_PQ_SEED'),
-    merchantKeys: Object.fromEntries(Object.entries(MERCHANT_KEY_ENV).map(([slug, env]) => [slug, need(env)])) as Record<string, Hex>,
+    merchantKeys: Object.fromEntries(
+      Object.entries(MERCHANT_KEY_ENV).map(([slug, env]) => [slug, need(env)]),
+    ) as Record<string, Hex>,
   };
 }
 export type World = ReturnType<typeof loadWorld>;

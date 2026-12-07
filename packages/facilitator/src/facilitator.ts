@@ -72,7 +72,10 @@ export function createFacilitator(opts: FacilitatorOptions): Hono {
   app.post('/settle', async (c) => {
     const b = await body(c);
     if (!b) {
-      return c.json({ success: false, network: ctx.network, errorReason: 'invalid_auth_capture_evm_payload_format' }, 400);
+      return c.json(
+        { success: false, network: ctx.network, errorReason: 'invalid_auth_capture_evm_payload_format' },
+        400,
+      );
     }
     return c.json(jsonSafe(await settle(ctx, b)));
   });

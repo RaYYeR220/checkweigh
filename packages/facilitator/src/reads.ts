@@ -32,7 +32,12 @@ export const linesOf = (client: PublicClient, d: Deployment, pih: Hex) =>
   client.readContract({ address: d.mandateRegistry, abi: mandateRegistryAbi, functionName: 'linesOf', args: [pih] });
 
 export const mandateOf = (client: PublicClient, d: Deployment, mandateId: Hex) =>
-  client.readContract({ address: d.mandateRegistry, abi: mandateRegistryAbi, functionName: 'mandateOf', args: [mandateId] });
+  client.readContract({
+    address: d.mandateRegistry,
+    abi: mandateRegistryAbi,
+    functionName: 'mandateOf',
+    args: [mandateId],
+  });
 
 export const receiptOf = (client: PublicClient, d: Deployment, pih: Hex) =>
   client.readContract({ address: d.goodsReceipt, abi: goodsReceiptAbi, functionName: 'receiptOf', args: [pih] });
@@ -41,7 +46,12 @@ export const receivedOf = (client: PublicClient, d: Deployment, pih: Hex) =>
   client.readContract({ address: d.goodsReceipt, abi: goodsReceiptAbi, functionName: 'receivedOf', args: [pih] });
 
 export const operatorClosed = (client: PublicClient, d: Deployment, pih: Hex) =>
-  client.readContract({ address: d.checkweighOperator, abi: checkweighOperatorAbi, functionName: 'closed', args: [pih] });
+  client.readContract({
+    address: d.checkweighOperator,
+    abi: checkweighOperatorAbi,
+    functionName: 'closed',
+    args: [pih],
+  });
 
 export const paymentOfMandate = (client: PublicClient, d: Deployment, pmHash: Hex) =>
   client.readContract({
@@ -69,7 +79,8 @@ export const paymentOfCheckout = (client: PublicClient, d: Deployment, checkoutH
  *   settled    — the order is closed and the supplier was paid for what arrived
  *   released   — the order is closed with nothing paid; the whole hold went back to the buyer
  */
-export type PaymentStatus = 'unknown' | 'presented' | 'held' | 'counted-in' | 'disputed' | 'part-paid' | 'settled' | 'released';
+export type PaymentStatus =
+  'unknown' | 'presented' | 'held' | 'counted-in' | 'disputed' | 'part-paid' | 'settled' | 'released';
 
 export function deriveStatus(s: {
   presented: boolean;

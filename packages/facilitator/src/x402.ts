@@ -34,7 +34,15 @@ import {
   type SettleResponse,
 } from '@checkweigh/sdk';
 import { blockAtOrBefore, chainNow, execute, findLatestLog, simulate, type Call } from './exec.js';
-import { closedOf, deriveStatus, operatorClosed, paymentOfCheckout, paymentOfMandate, paymentState, receiptOf } from './reads.js';
+import {
+  closedOf,
+  deriveStatus,
+  operatorClosed,
+  paymentOfCheckout,
+  paymentOfMandate,
+  paymentState,
+  receiptOf,
+} from './reads.js';
 import type { Relayer } from './relayer.js';
 import {
   isBytes32,
@@ -103,7 +111,11 @@ const uintString = (v: unknown) => typeof v === 'string' && /^[0-9]+$/.test(v);
 const uint48 = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 
 /** Scheme, network, extra and operator checks (binding steps 2–6), against this deployment. */
-function checkRequirements(ctx: Ctx, req: PaymentRequirements, accepted: PaymentRequirements | undefined): string | undefined {
+function checkRequirements(
+  ctx: Ctx,
+  req: PaymentRequirements,
+  accepted: PaymentRequirements | undefined,
+): string | undefined {
   const d = ctx.deployment;
   if (!req || typeof req !== 'object') return R.format;
   if (req.scheme !== 'auth-capture' || accepted?.scheme !== 'auth-capture') return R.scheme;
@@ -114,7 +126,8 @@ function checkRequirements(ctx: Ctx, req: PaymentRequirements, accepted: Payment
   if (typeof req.maxTimeoutSeconds !== 'number' || req.maxTimeoutSeconds <= 0) return R.format;
   const x = req.extra as unknown as Record<string, unknown> | undefined;
   if (!x || typeof x !== 'object') return R.extra;
-  for (const f of ['captureAuthorizer', 'feeRecipient', 'name', 'version']) if (typeof x[f] !== 'string') return R.extra;
+  for (const f of ['captureAuthorizer', 'feeRecipient', 'name', 'version'])
+    if (typeof x[f] !== 'string') return R.extra;
   if (!uint48(x.captureDeadline) || !uint48(x.refundDeadline)) return R.extra;
   if (!uint48(x.minFeeBps) || !uint48(x.maxFeeBps)) return R.extra;
   if ((x.minFeeBps as number) > (x.maxFeeBps as number) || (x.maxFeeBps as number) > 10_000) return R.extra;
@@ -126,7 +139,11 @@ function checkRequirements(ctx: Ctx, req: PaymentRequirements, accepted: Payment
   if (opType === 'delegated' || opType === 'custom') return R.notAdmitted;
   if (opType !== 'policy') return R.operatorType;
   if (!eq(x.captureAuthorizer, d.checkweighOperator)) return R.notAdmitted;
-  if (typeof x.receiverAuthorizer !== 'string' || !isAddress(x.receiverAuthorizer) || eq(x.receiverAuthorizer, zeroAddress)) {
+  if (
+    typeof x.receiverAuthorizer !== 'string' ||
+    !isAddress(x.receiverAuthorizer) ||
+    eq(x.receiverAuthorizer, zeroAddress)
+  ) {
     return R.noAuthorizer;
   }
   if (!eq(x.policy, d.checkweighPolicy)) return R.policy;
@@ -178,7 +195,12 @@ async function prepareCollect(ctx: Ctx, pp: PaymentPayload, req: PaymentRequirem
   }
   const payer = a.from;
   const ap2 = pp.extensions?.ap2;
-  if (!ap2?.paymentMandate || !ap2.checkout || !isSignature(ap2.agentSignature) || !isSignature(ap2.merchantSignature)) {
+  if (
+    !ap2?.paymentMandate ||
+    !ap2.checkout ||
+    !isSignature(ap2.agentSignature) ||
+    !isSignature(ap2.merchantSignature)
+  ) {
     return { reason: R.noAp2, payer };
   }
   let pm: PaymentMandate;
@@ -245,7 +267,11 @@ async function prepareCollect(ctx: Ctx, pp: PaymentPayload, req: PaymentRequirem
 async function checkTiming(ctx: Ctx, c: Collect): Promise<string | undefined> {
   const now = await chainNow(ctx.client);
   if (c.captureDeadline <= now + SKEW) return R.captureExpired;
-  if (c.refundDeadline < c.captureDeadline || now + c.maxTimeoutSeconds > c.captureDeadline || c.validBefore > c.captureDeadline) {
+  if (
+    c.refundDeadline < c.captureDeadline ||
+    now + c.maxTimeoutSeconds > c.captureDeadline ||
+    c.validBefore > c.captureDeadline
+  ) {
     return R.ordering;
   }
   if (c.validBefore <= now + SKEW) return R.authExpired;
@@ -261,7 +287,10 @@ async function findHold(ctx: Ctx, pih: Hex, preApprovalExpiry: number): Promise<
   const from = BigInt(d.startBlock ?? 0);
   // a hold can only be placed before preApprovalExpiry; start the walk there when that is in the past
   const latest = await ctx.client.getBlock({ blockTag: 'latest' });
-  const to = Number(latest.timestamp) > preApprovalExpiry ? await blockAtOrBefore(ctx.client, preApprovalExpiry, from) : latest.number;
+  const to =
+    Number(latest.timestamp) > preApprovalExpiry
+      ? await blockAtOrBefore(ctx.client, preApprovalExpiry, from)
+      : latest.number;
   const event = checkweighOperatorAbi.find((x) => x.type === 'event' && x.name === 'Held');
   const log = await findLatestLog(ctx.client, {
     address: d.checkweighOperator,
@@ -274,7 +303,11 @@ async function findHold(ctx: Ctx, pih: Hex, preApprovalExpiry: number): Promise<
 }
 
 /** EOA signatures are recovered locally; anything else goes through ERC-1271 / ERC-6492 on chain. */
-async function signedBy(ctx: Ctx, signer: Address, td: Parameters<typeof recoverTypedDataAddress>[0]): Promise<boolean> {
+async function signedBy(
+  ctx: Ctx,
+  signer: Address,
+  td: Parameters<typeof recoverTypedDataAddress>[0],
+): Promise<boolean> {
   try {
     if (eq(await recoverTypedDataAddress(td), signer)) return true;
   } catch {
@@ -283,17 +316,21 @@ async function signedBy(ctx: Ctx, signer: Address, td: Parameters<typeof recover
   return ctx.client.verifyTypedData({ ...(td as object), address: signer } as never).catch(() => false);
 }
 
-const ext = (pih: Hex, pmHash: Hex, status: string) => ({ checkweigh: { paymentInfoHash: pih, paymentMandateHash: pmHash, status } });
+const ext = (pih: Hex, pmHash: Hex, status: string) => ({
+  checkweigh: { paymentInfoHash: pih, paymentMandateHash: pmHash, status },
+});
 
 export async function verify(ctx: Ctx, body: FacilitatorRequest): Promise<VerifyResponse> {
   if (!body || body.x402Version !== 2 || !body.paymentPayload) return { isValid: false, invalidReason: R.format };
-  if (isLifecyclePayload(body.paymentPayload)) return verifyLifecycle(ctx, body.paymentPayload, body.paymentRequirements);
+  if (isLifecyclePayload(body.paymentPayload))
+    return verifyLifecycle(ctx, body.paymentPayload, body.paymentRequirements);
   const c = await prepareCollect(ctx, body.paymentPayload as PaymentPayload, body.paymentRequirements);
   if (isRejected(c)) return { isValid: false, invalidReason: c.reason, payer: c.payer };
   const late = await checkTiming(ctx, c);
   if (late) return { isValid: false, invalidReason: late, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') };
   const reason = await simulate(ctx.relayer, [c.present, c.authorize]);
-  if (reason) return { isValid: false, invalidReason: reason, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') };
+  if (reason)
+    return { isValid: false, invalidReason: reason, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') };
   return { isValid: true, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'verified') };
 }
 
@@ -305,7 +342,8 @@ export async function settle(ctx: Ctx, body: FacilitatorRequest): Promise<Settle
     ...extra,
   });
   if (!body || body.x402Version !== 2 || !body.paymentPayload) return fail(R.format);
-  if (isLifecyclePayload(body.paymentPayload)) return settleLifecycle(ctx, body.paymentPayload, body.paymentRequirements);
+  if (isLifecyclePayload(body.paymentPayload))
+    return settleLifecycle(ctx, body.paymentPayload, body.paymentRequirements);
 
   const c = await prepareCollect(ctx, body.paymentPayload as PaymentPayload, body.paymentRequirements);
   if (isRejected(c)) return fail(c.reason, { payer: c.payer });
@@ -343,7 +381,11 @@ export async function settle(ctx: Ctx, body: FacilitatorRequest): Promise<Settle
         const after = await collectedEarlier();
         if (after.collected) return ok(await findHold(ctx, c.pih, c.pi.preApprovalExpiry));
       }
-      return fail(r.reason, { payer: c.payer, transaction: r.transaction, extensions: ext(c.pih, c.pmHash, 'refused') });
+      return fail(r.reason, {
+        payer: c.payer,
+        transaction: r.transaction,
+        extensions: ext(c.pih, c.pmHash, 'refused'),
+      });
     }
     const held = parseEventLogs({ abi: checkweighOperatorAbi, eventName: 'Held', logs: r.receipt.logs }).some(
       (l) => eq(l.address, d.checkweighOperator) && eq(l.args.paymentInfoHash, c.pih),
@@ -364,7 +406,11 @@ interface Lifecycle {
   amount?: bigint;
 }
 
-async function prepareLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: PaymentRequirements): Promise<Lifecycle | Rejected> {
+async function prepareLifecycle(
+  ctx: Ctx,
+  pp: LifecyclePaymentPayload,
+  req: PaymentRequirements,
+): Promise<Lifecycle | Rejected> {
   const d = ctx.deployment;
   const p = pp.payload;
   if (p.type === 'refund') return { reason: R.refundFunding };
@@ -440,19 +486,22 @@ async function prepareLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: Paym
   if (!isAddress(cp.feeReceiver ?? '')) return { reason: R.format, payer };
   const amount = BigInt(cp.amount);
   const feeAmount = BigInt(cp.feeAmount);
-  const expected = { capturableAmount: BigInt(cp.expectedCapturableAmount), refundableAmount: BigInt(cp.expectedRefundableAmount) };
+  const expected = {
+    capturableAmount: BigInt(cp.expectedCapturableAmount),
+    refundableAmount: BigInt(cp.expectedRefundableAmount),
+  };
   const signed = await signedBy(ctx, x.receiverAuthorizer, {
     domain,
     types: captureTypes,
-      primaryType: 'Capture',
-      message: {
-        paymentInfoHash: pih,
-        amount,
-        feeAmount,
-        feeReceiver: cp.feeReceiver,
-        expectedCapturableAmount: expected.capturableAmount,
-        expectedRefundableAmount: expected.refundableAmount,
-      },
+    primaryType: 'Capture',
+    message: {
+      paymentInfoHash: pih,
+      amount,
+      feeAmount,
+      feeReceiver: cp.feeReceiver,
+      expectedCapturableAmount: expected.capturableAmount,
+      expectedRefundableAmount: expected.refundableAmount,
+    },
     signature: cp.authorizerSignature,
   });
   if (!signed) return { reason: R.authorizerSig, payer };
@@ -477,7 +526,8 @@ async function prepareLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: Paym
     return { reason: R.feeRange, payer };
   }
   if (!eq(pi.feeReceiver, zeroAddress) && !eq(cp.feeReceiver, pi.feeReceiver)) return { reason: R.feeReceiver, payer };
-  if (cp.voidAuthorizerSignature !== undefined && amount >= state.capturableAmount) return { reason: R.voidFull, payer };
+  if (cp.voidAuthorizerSignature !== undefined && amount >= state.capturableAmount)
+    return { reason: R.voidFull, payer };
 
   const calls: Call[] = [
     {
@@ -485,7 +535,17 @@ async function prepareLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: Paym
       callData: encodeFunctionData({
         abi: checkweighOperatorAbi,
         functionName: 'capture',
-        args: [pi, amount, feeAmount, cp.feeReceiver, x.receiverAuthorizer, x.policy, saltNonce, expected, cp.authorizerSignature],
+        args: [
+          pi,
+          amount,
+          feeAmount,
+          cp.feeReceiver,
+          x.receiverAuthorizer,
+          x.policy,
+          saltNonce,
+          expected,
+          cp.authorizerSignature,
+        ],
       }),
     },
   ];
@@ -510,7 +570,10 @@ async function chainStatus(ctx: Ctx, pih: Hex) {
     receiptOf(ctx.client, d, pih),
     operatorClosed(ctx.client, d, pih),
   ]);
-  return { paymentMandateHash: closed.paymentMandateHash, status: deriveStatus({ presented: closed.exists, escrow, receipt, closed: isClosed }) };
+  return {
+    paymentMandateHash: closed.paymentMandateHash,
+    status: deriveStatus({ presented: closed.exists, escrow, receipt, closed: isClosed }),
+  };
 }
 
 const statusOf = async (ctx: Ctx, pih: Hex) => (await chainStatus(ctx, pih)).status;
@@ -520,7 +583,11 @@ async function lifecycleExt(ctx: Ctx, pih: Hex) {
   return ext(pih, s.paymentMandateHash, s.status);
 }
 
-async function verifyLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: PaymentRequirements): Promise<VerifyResponse> {
+async function verifyLifecycle(
+  ctx: Ctx,
+  pp: LifecyclePaymentPayload,
+  req: PaymentRequirements,
+): Promise<VerifyResponse> {
   const l = await prepareLifecycle(ctx, pp, req);
   if (isRejected(l)) return { isValid: false, invalidReason: l.reason, payer: l.payer };
   const reason = await simulate(ctx.relayer, l.calls);
@@ -528,14 +595,24 @@ async function verifyLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: Payme
   return { isValid: true, payer: l.payer, extensions: await lifecycleExt(ctx, l.pih) };
 }
 
-async function settleLifecycle(ctx: Ctx, pp: LifecyclePaymentPayload, req: PaymentRequirements): Promise<SettleResponse> {
+async function settleLifecycle(
+  ctx: Ctx,
+  pp: LifecyclePaymentPayload,
+  req: PaymentRequirements,
+): Promise<SettleResponse> {
   return ctx.relayer.exclusive(async () => {
     // preconditions read inside the send queue, so the expected balances are checked against current state
     const l = await prepareLifecycle(ctx, pp, req);
     if (isRejected(l)) return { success: false, network: ctx.network, errorReason: l.reason, payer: l.payer };
     const r = await execute(ctx.relayer, l.calls);
     if (!r.ok) {
-      return { success: false, network: ctx.network, errorReason: r.reason, payer: l.payer, transaction: r.transaction };
+      return {
+        success: false,
+        network: ctx.network,
+        errorReason: r.reason,
+        payer: l.payer,
+        transaction: r.transaction,
+      };
     }
     return {
       success: true,

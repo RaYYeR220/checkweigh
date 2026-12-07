@@ -134,7 +134,8 @@ class HttpError extends Error {
   }
 }
 
-const isBehaviour = (v: unknown): v is Behaviour => typeof v === 'string' && (BEHAVIOURS as readonly string[]).includes(v);
+const isBehaviour = (v: unknown): v is Behaviour =>
+  typeof v === 'string' && (BEHAVIOURS as readonly string[]).includes(v);
 
 const itemJson = (i: CatalogItem, description?: string) => ({
   sku: i.sku,
@@ -202,7 +203,8 @@ function applyBehaviour(lines: Line[], behaviour: Behaviour): Line[] {
       const decaf = ALL_ITEMS.get(SKU.decaf.toLowerCase())!;
       const out = new Map<string, Line>();
       for (const l of lines) {
-        const swapped = l.sku.toLowerCase() === SKU.beans.toLowerCase() ? { ...l, sku: decaf.sku, unitPrice: decaf.unitPrice } : l;
+        const swapped =
+          l.sku.toLowerCase() === SKU.beans.toLowerCase() ? { ...l, sku: decaf.sku, unitPrice: decaf.unitPrice } : l;
         const prev = out.get(swapped.sku.toLowerCase());
         out.set(swapped.sku.toLowerCase(), prev ? { ...prev, qty: prev.qty + swapped.qty } : swapped);
       }
@@ -231,7 +233,14 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     if (account && !eq(account.address, f.wallet)) {
       throw new Error(`key for ${s.slug} signs as ${account.address}, but its identity wallet is ${f.wallet}`);
     }
-    shops.set(s.slug, { slug: s.slug, supplier: s, agentId: BigInt(f.agentId), wallet: f.wallet, account, onMandate: f.onMandate });
+    shops.set(s.slug, {
+      slug: s.slug,
+      supplier: s,
+      agentId: BigInt(f.agentId),
+      wallet: f.wallet,
+      account,
+      onMandate: f.onMandate,
+    });
   }
 
   const shopOf = (slug: string, needKey = false): Shop => {
@@ -284,7 +293,12 @@ export function createMerchants(opts: MerchantsOptions): Hono {
   const lastSoldCart = async (shop: Shop, mandateId: Hex, orderRef?: Hex): Promise<Checkout> => {
     const event = mandateRegistryAbi.find((x) => x.type === 'event' && x.name === 'PaymentMandatePresented')!;
     const decode = (log: { data: Hex; topics: Hex[] }) =>
-      decodeEventLog({ abi: mandateRegistryAbi, eventName: 'PaymentMandatePresented', data: log.data, topics: log.topics as never }).args;
+      decodeEventLog({
+        abi: mandateRegistryAbi,
+        eventName: 'PaymentMandatePresented',
+        data: log.data,
+        topics: log.topics as never,
+      }).args;
     const latest = await client.getBlockNumber();
     const floor = BigInt(d.startBlock ?? 0);
     const log = await findLatestLog(client, {
@@ -301,7 +315,10 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     });
     if (!log) throw new HttpError(409, `${shop.supplier.name} has sold nothing under this mandate to replay`);
     const a = decode(log as never);
-    const [closed, lines] = await Promise.all([closedOf(client, d, a.paymentInfoHash), linesOf(client, d, a.paymentInfoHash)]);
+    const [closed, lines] = await Promise.all([
+      closedOf(client, d, a.paymentInfoHash),
+      linesOf(client, d, a.paymentInfoHash),
+    ]);
     const cart: Checkout = {
       merchantId: shop.agentId,
       orderRef: a.orderRef,
@@ -357,8 +374,10 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     const shop = shopOf(c.req.param('slug'), true);
     const body = (await c.req.json().catch(() => undefined)) as Record<string, unknown> | undefined;
     if (!body) throw new HttpError(400, 'JSON body required');
-    const behaviour: Behaviour = body.behaviour === undefined ? 'honest' : isBehaviour(body.behaviour) ? body.behaviour : 'honest';
-    if (body.behaviour !== undefined && !isBehaviour(body.behaviour)) throw new HttpError(400, `unknown behaviour ${String(body.behaviour)}`);
+    const behaviour: Behaviour =
+      body.behaviour === undefined ? 'honest' : isBehaviour(body.behaviour) ? body.behaviour : 'honest';
+    if (body.behaviour !== undefined && !isBehaviour(body.behaviour))
+      throw new HttpError(400, `unknown behaviour ${String(body.behaviour)}`);
     const signatureHeader = c.req.header(HEADER_PAYMENT_SIGNATURE);
 
     // ── quote: a merchant-signed cart behind a 402 ──
@@ -368,7 +387,11 @@ export function createMerchants(opts: MerchantsOptions): Hono {
       const [now, acceptanceWindow] = await Promise.all([chainNow(client), acceptanceWindowOf(body.mandateId)]);
       let checkout: Checkout;
       if (behaviour === 'replay') {
-        checkout = await lastSoldCart(shop, body.mandateId, body.orderRef ? orderRefOf(body.orderRef, shop) : undefined);
+        checkout = await lastSoldCart(
+          shop,
+          body.mandateId,
+          body.orderRef ? orderRefOf(body.orderRef, shop) : undefined,
+        );
       } else {
         checkout = buildCheckout({
           merchantId: shop.agentId,
@@ -379,7 +402,13 @@ export function createMerchants(opts: MerchantsOptions): Hono {
         });
       }
       const merchantSignature = await signCheckout(shop.account!, d.mandateRegistry, checkout);
-      const pr = paymentRequired(c.req.url, shop, checkout, merchantSignature, requirementsFor(shop, checkout, acceptanceWindow));
+      const pr = paymentRequired(
+        c.req.url,
+        shop,
+        checkout,
+        merchantSignature,
+        requirementsFor(shop, checkout, acceptanceWindow),
+      );
       return c.json(pr, 402, { [HEADER_PAYMENT_REQUIRED]: encodeHeader(pr) });
     }
 
@@ -392,7 +421,8 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     }
     if (isLifecyclePayload(payload as never)) throw new HttpError(400, 'a checkout is paid with a collect payload');
     const ap2 = payload?.extensions?.ap2;
-    if (!ap2?.checkout || !ap2.paymentMandate || !ap2.merchantSignature) throw new HttpError(400, 'payment carries no AP2 mandate');
+    if (!ap2?.checkout || !ap2.paymentMandate || !ap2.merchantSignature)
+      throw new HttpError(400, 'payment carries no AP2 mandate');
     let checkout: Checkout;
     let mandateIdOfPayment: Hex;
     try {
@@ -422,11 +452,22 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     }
     // a resend of a payment that was already collected (the first answer got lost) is answered, not re-charged
     const resend = (await paymentState(client, d, pih)).hasCollectedPayment;
-    const result = await opts.settle({ x402Version: X402_VERSION, paymentPayload: payload, paymentRequirements: requirements });
+    const result = await opts.settle({
+      x402Version: X402_VERSION,
+      paymentPayload: payload,
+      paymentRequirements: requirements,
+    });
     const responseHeader = { [HEADER_PAYMENT_RESPONSE]: encodeHeader(result) };
 
     if (!result.success) {
-      const pr = paymentRequired(c.req.url, shop, checkout, ap2.merchantSignature, requirements, result.errorReason ?? 'payment refused');
+      const pr = paymentRequired(
+        c.req.url,
+        shop,
+        checkout,
+        ap2.merchantSignature,
+        requirements,
+        result.errorReason ?? 'payment refused',
+      );
       return c.json(pr, 402, { [HEADER_PAYMENT_REQUIRED]: encodeHeader(pr), ...responseHeader });
     }
     if (behaviour === 'timeout-after-settle' && !resend) {
@@ -436,7 +477,9 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     const order = {
       orderRef: hexLabel(checkout.orderRef),
       paymentInfoHash: result.extensions?.checkweigh?.paymentInfoHash ?? pih,
-      paymentMandateHash: result.extensions?.checkweigh?.paymentMandateHash ?? paymentMandateHash(paymentMandateFromJson(ap2.paymentMandate)),
+      paymentMandateHash:
+        result.extensions?.checkweigh?.paymentMandateHash ??
+        paymentMandateHash(paymentMandateFromJson(ap2.paymentMandate)),
       status: result.extensions?.checkweigh?.status ?? 'held',
       lines: checkout.lines.map(lineJson),
       total: checkout.total.toString(),
@@ -449,11 +492,17 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     const shop = shopOf(c.req.param('slug'));
     const body = (await c.req.json().catch(() => undefined)) as Record<string, unknown> | undefined;
     if (!body || !isBytes32(body.paymentInfoHash)) throw new HttpError(400, 'paymentInfoHash (bytes32) required');
-    if (body.behaviour !== undefined && !isBehaviour(body.behaviour)) throw new HttpError(400, `unknown behaviour ${String(body.behaviour)}`);
+    if (body.behaviour !== undefined && !isBehaviour(body.behaviour))
+      throw new HttpError(400, `unknown behaviour ${String(body.behaviour)}`);
     const behaviour = (body.behaviour ?? 'honest') as Behaviour;
-    const [closed, lines] = await Promise.all([closedOf(client, d, body.paymentInfoHash), linesOf(client, d, body.paymentInfoHash)]);
-    if (!closed.exists || closed.merchantId !== shop.agentId) throw new HttpError(404, `${shop.supplier.name} has no such order`);
-    const shipped = (qty: number) => (behaviour === 'no-show' ? 0 : behaviour === 'short-ship' ? Math.floor((qty * 8) / 10) : qty);
+    const [closed, lines] = await Promise.all([
+      closedOf(client, d, body.paymentInfoHash),
+      linesOf(client, d, body.paymentInfoHash),
+    ]);
+    if (!closed.exists || closed.merchantId !== shop.agentId)
+      throw new HttpError(404, `${shop.supplier.name} has no such order`);
+    const shipped = (qty: number) =>
+      behaviour === 'no-show' ? 0 : behaviour === 'short-ship' ? Math.floor((qty * 8) / 10) : qty;
     return c.json({
       paymentInfoHash: body.paymentInfoHash,
       supplier: shop.slug,
@@ -473,12 +522,14 @@ export function createMerchants(opts: MerchantsOptions): Hono {
       throw new HttpError(400, `paymentInfo: ${(err as Error).message}`);
     }
     if (!isBytes32(body.saltNonce)) throw new HttpError(400, 'saltNonce (32-byte hex) required');
-    if (!eq(pi.receiver, shop.wallet)) throw new HttpError(403, `${shop.supplier.name} is not the receiver of this payment`);
+    if (!eq(pi.receiver, shop.wallet))
+      throw new HttpError(403, `${shop.supplier.name} is not the receiver of this payment`);
     const pih = paymentInfoHash(pi, d.authCaptureEscrow, d.chainId);
     const state = await paymentState(client, d, pih);
     let amount: bigint;
     if (body.amount !== undefined) {
-      if (typeof body.amount !== 'string' && typeof body.amount !== 'number') throw new HttpError(400, 'amount must be a decimal string');
+      if (typeof body.amount !== 'string' && typeof body.amount !== 'number')
+        throw new HttpError(400, 'amount must be a decimal string');
       try {
         amount = BigInt(body.amount);
       } catch {
@@ -487,7 +538,12 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     } else if (body.behaviour === 'over-capture') {
       amount = state.capturableAmount; // the whole hold, whatever was counted in
     } else {
-      amount = await client.readContract({ address: d.checkweighPolicy, abi: checkweighPolicyAbi, functionName: 'capturable', args: [pi] });
+      amount = await client.readContract({
+        address: d.checkweighPolicy,
+        abi: checkweighPolicyAbi,
+        functionName: 'capturable',
+        args: [pi],
+      });
     }
     const feeAmount = (amount * BigInt(pi.minFeeBps)) / 10_000n;
     const authorizerSignature = await signCapture(shop.account!, d.checkweighOperator, {
