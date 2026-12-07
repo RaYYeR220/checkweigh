@@ -107,7 +107,7 @@ const { payload } = await buildPaymentPayload({ paymentRequired, account, mandat
 await fetch(checkoutUrl, { method: 'POST', headers: { 'PAYMENT-SIGNATURE': encodeHeader(payload) }, body });
 ```
 
-Use it from any MCP client (Claude, Cursor, …):
+Use it from any MCP client:
 
 ```json
 { "mcpServers": { "checkweigh": { "command": "npx", "args": ["tsx", "packages/mcp/src/server.ts"],
