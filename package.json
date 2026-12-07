@@ -5,6 +5,16 @@
   "scripts": {
     "test:contracts": "cd contracts && forge test",
     "build": "pnpm -r build",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "deploy:local": "cd contracts && DEPLOYMENT_NAME=local forge script script/Deploy.s.sol --rpc-url ${RPC_URL:-http://127.0.0.1:8547} --broadcast --slow",
+    "bootstrap": "tsx scripts/bootstrap.ts"
+  },
+  "devDependencies": {
+    "@checkweigh/sdk": "workspace:*",
+    "@checkweigh/demo": "workspace:*",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "viem": "^2.58.10"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "@checkweigh/demo",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@checkweigh/sdk": "workspace:*",
+    "viem": "^2.58.10"
+  }
+}
