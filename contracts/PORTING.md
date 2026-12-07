@@ -21,3 +21,16 @@ Vendored files: `AuthCaptureEscrow.sol`, `TokenStore.sol`, `collectors/{TokenCol
 ```
 
 Behaviour is unchanged; only the gas cost of the guard differs. Because the bytecode differs, the escrow and collectors live at Aevum-specific addresses rather than the canonical CREATE2 set the x402 `auth-capture` EVM binding lists.
+
+## skalenetwork/mldsa-solidity (`088fee2`, MIT)
+
+Vendored files: `MLDSA.sol`, `IMLDSAVerifier.sol` (pure FIPS 204 ML-DSA, tested upstream against NIST ACVP sigVer vectors). Compiled with via-IR through a compilation restriction in `foundry.toml`. The key factory (precomputed keys) is not vendored: it relies on `TSTORE`.
+
+One `mcopy` in `_padLast` (SHAKE padding of the last absorbed block) becomes a word-by-word copy with a masked tail:
+
+```diff
+-            mcopy(last, src, len)
++            { let _md := last let _ms := src let _mn := len let _mf := and(_mn, not(31)) for { let _mi := 0 } lt(_mi, _mf) { _mi := add(_mi, 32) } { mstore(add(_md, _mi), mload(add(_ms, _mi))) } let _mr := sub(_mn, _mf) if _mr { let _mk := not(sub(shl(sub(256, shl(3, _mr)), 1), 1)) mstore(add(_md, _mf), or(and(mload(add(_ms, _mf)), _mk), and(mload(add(_md, _mf)), not(_mk)))) } }
+```
+
+`test/HybridValidator.t.sol` checks the ported verifier against signatures produced by `@noble/post-quantum` 0.7.1 (`ml_dsa65`, pure ML-DSA with a context string), including tampered-message and wrong-context rejections. Measured on Aevum state: 9.28M gas per verification.

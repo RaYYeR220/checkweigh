@@ -1,0 +1,9 @@
+{
+  "name": "@checkweigh/contracts",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "@noble/hashes": "^2.0.0"
+  }
+}
