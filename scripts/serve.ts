@@ -37,7 +37,14 @@ app.route('/api/facilitator', facilitator);
 app.route('/api/bundler', createBundler({ rpcUrl: RPC_URL, relayerKey, chainId: deployment.chainId }));
 app.route(
   '/api/merchants',
-  createMerchants({ rpcUrl: RPC_URL, deployment, fixture, merchantKeys, settle: localFacilitator(facilitator).settle }),
+  createMerchants({
+    rpcUrl: RPC_URL,
+    deployment,
+    fixture,
+    merchantKeys,
+    settle: localFacilitator(facilitator).settle,
+    deliveryLeadSeconds: process.env.DEMO_DELIVERY_SECONDS ? Number(process.env.DEMO_DELIVERY_SECONDS) : undefined,
+  }),
 );
 app.get('/', (c) => c.json({ facilitator: '/api/facilitator', bundler: '/api/bundler', merchants: '/api/merchants' }));
 

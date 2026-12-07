@@ -1,0 +1,17 @@
+{
+  "name": "@checkweigh/mcp",
+  "version": "0.1.0",
+  "description": "MCP server: buy within a Checkweigh mandate (AP2 + x402 auth-capture holds on QDay Aevum)",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "checkweigh-mcp": "./src/server.ts" },
+  "scripts": { "start": "tsx src/server.ts" },
+  "dependencies": {
+    "@checkweigh/agent": "workspace:*",
+    "@checkweigh/sdk": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": { "tsx": "^4.20.0", "@types/node": "^24.0.0", "typescript": "^5.9.0" }
+}
