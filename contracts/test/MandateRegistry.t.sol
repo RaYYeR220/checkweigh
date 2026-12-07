@@ -95,6 +95,19 @@ contract MandateRegistryTest is Fixture {
         _present(p);
     }
 
+    /// @dev A replayed cart (or a naive client re-signing after a timeout) cannot open a second hold.
+    function test_sameCartCannotBePaidTwice() public {
+        Presented memory p = _prepare(mandateId, _beansOrder(10, 200_000), beansKey);
+        _present(p);
+        Presented memory again = _prepare(mandateId, p.co, beansKey);
+        again.pm.issuedAt += 60; // a fresh closed mandate for the same cart
+        again.pmHash = registry.hashPaymentMandate(again.pm);
+        again.agentSig = _sign(agentKey, again.pmHash);
+        again.pi = _paymentInfo(again.co, again.pmHash, beans);
+        vm.expectRevert(MandateRegistry.CheckoutAlreadyPaid.selector);
+        _present(again);
+    }
+
     function test_presentRejectsForeignAgentSignature() public {
         Presented memory p = _prepare(mandateId, _beansOrder(10, 200_000), beansKey);
         p.agentSig = _sign(0xBAD, p.pmHash);

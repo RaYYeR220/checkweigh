@@ -761,6 +761,25 @@ export const mandateRegistryAbi = [
   },
   {
     "type": "function",
+    "name": "paymentOfCheckout",
+    "inputs": [
+      {
+        "name": "checkoutHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "paymentInfoHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "paymentOfMandate",
     "inputs": [
       {
@@ -1278,6 +1297,11 @@ export const mandateRegistryAbi = [
   {
     "type": "error",
     "name": "BadMerchantSig",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "CheckoutAlreadyPaid",
     "inputs": []
   },
   {

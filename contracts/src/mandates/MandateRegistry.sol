@@ -72,6 +72,8 @@ contract MandateRegistry is EIP712 {
     mapping(bytes32 paymentInfoHash => Closed) internal _closed;
     mapping(bytes32 paymentInfoHash => Line[]) internal _lines;
     mapping(bytes32 paymentMandateHash => bytes32 paymentInfoHash) public paymentOfMandate;
+    /// @dev a merchant-signed cart can be paid exactly once, whatever mandate signature comes with it
+    mapping(bytes32 checkoutHash => bytes32 paymentInfoHash) public paymentOfCheckout;
     mapping(address account => mapping(bytes32 digest => bytes32 mandateId)) public approvedMandateOf;
 
     event Wired(address operator, address policy, address feeReceiver);
@@ -106,6 +108,7 @@ contract MandateRegistry is EIP712 {
     error MandateMismatch();
     error PaymentInfoMismatch(uint8 field);
     error AlreadyPresented();
+    error CheckoutAlreadyPaid();
 
     constructor(AuthCaptureEscrow escrow, address collector3009, address token, IAgentIdentity identity) {
         ESCROW = escrow;
@@ -214,6 +217,7 @@ contract MandateRegistry is EIP712 {
         if (pm.checkoutHash != checkoutHash || pm.payeeId != co.merchantId || pm.amount != co.total) {
             revert MandateMismatch();
         }
+        if (paymentOfCheckout[checkoutHash] != bytes32(0)) revert CheckoutAlreadyPaid();
         if (!isPayee[pm.mandateId][co.merchantId]) revert PayeeNotAllowed(co.merchantId);
         address merchant = IDENTITY.getAgentWallet(co.merchantId);
         if (merchant == address(0)) revert UnknownMerchant();
@@ -242,6 +246,7 @@ contract MandateRegistry is EIP712 {
             lines.push(co.lines[i]);
         }
         paymentOfMandate[paymentMandateHash] = paymentInfoHash;
+        paymentOfCheckout[checkoutHash] = paymentInfoHash;
         approvedMandateOf[pi.payer][digestFor(pi)] = pm.mandateId;
 
         emit PaymentMandatePresented(
