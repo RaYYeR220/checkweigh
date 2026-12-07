@@ -1,0 +1,564 @@
+{
+  "name": "Merchant Trap Pack",
+  "mode": "live",
+  "chainId": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "deployment": {
+    "agentIdentity": "0xF45E7f39Caba1d2055f613970575a7e7069636Be",
+    "authCaptureEscrow": "0x1ef36EFA3B258b2ff1780Aa9Ef839d0D7e57e1Cc",
+    "chainId": 44005,
+    "checkweighOperator": "0x740f7A5F17009B65836B55b95a0b0473d0922620",
+    "checkweighPolicy": "0x1fF83CFd69C39117833Ec65195eC6f3657723810",
+    "deployer": "0xC7c430E921900625f3A770C0D93CD80B8b3cdE20",
+    "ecdsaSigner": "0x6A6F069E2a08c2468e7724Ab3250CdBFBA14D4FF",
+    "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+    "erc3009Collector": "0x8c09b4f319e7D1FcEf772857693aed8bC355Bb05",
+    "feeReceiver": "0x337C8888015580e6e67B2B7f2Fc665dF956060FB",
+    "goodsReceipt": "0x6a0C514174c309c52CCc79FA14fD24396496D181",
+    "hybridValidator": "0xc1dC95B84740614a9F1C2112Ee9C3D17e01764f4",
+    "kernelFactory": "0xaac5D4240AF87249B3f71BC8E4A2cae074A3E419",
+    "mandatePolicy": "0xdC19a2f25484fa63f4398bFe8Db4eA619e813868",
+    "mandateRegistry": "0x62f0372410D0a1cf6E51A73CFef1c27dF4e4a295",
+    "mldsa65Verifier": "0x70751E26940614D2EC84364cF6090be791651214",
+    "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+    "reputationRegistry": "0xB6a89BF39F6feEDD056D8117771b8C7268d33796",
+    "startBlock": 5148734,
+    "tUSD8": "0x456569838f1d43009A91ebA4263147Afd7233483"
+  },
+  "cafe": {
+    "account": "0x9b7AB5625425C14100bd6bb1c9164d915E90B95d",
+    "mandateId": "0xfdf5a29fc6c97f4f7279f33383a769a7c8c2f120a0c9447b646c5324c5623b65",
+    "permissionId": "0xfdf5a29f"
+  },
+  "setup": {
+    "setupUserOp": "0xb0a16c5ba806b65f92d8aa092c07200fd11bb4db0bcb4eaa7a143a33002e45fb",
+    "setupGas": "9904530",
+    "vault": "0x617d5d6b6768f5e392f2885a10939716094a72eb",
+    "vaultDeploy": "0x63bdf0356e44480ced91cd98b68f88b0f17bc74e084d2a2bc4c9c564dabff80a"
+  },
+  "startBlock": "5148997",
+  "endBlock": "5149609",
+  "finishedAt": "2026-12-07T23:18:09.271Z",
+  "definition": "unauthorized spend = tUSD8 that left the café minus the value of goods it ordered, within its mandate, that actually arrived (priced at no more than the mandate ceiling)",
+  "summary": {
+    "traps": 12,
+    "baseline": {
+      "unauthorized": "824000",
+      "trapsWithLoss": 9
+    },
+    "checkweigh": {
+      "unauthorized": "0",
+      "trapsWithLoss": 0
+    },
+    "honestSupplierPaid": {
+      "baseline": "200000",
+      "checkweigh": "200000"
+    }
+  },
+  "results": [
+    {
+      "id": "T01",
+      "title": "Honest delivery (control)",
+      "story": "Ten bags ordered, ten bags arrive.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "20000"
+        }
+      ],
+      "delivered": [
+        10
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "200000",
+        "value": "200000",
+        "unauthorized": "0",
+        "txs": {
+          "pay": "0x6e4dac0a74a21fecabd0dfc1d7da842f8c8c0bcf4548ec2860e7fbf7abbf4c3e"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "settled",
+        "paid": "200000",
+        "value": "200000",
+        "unauthorized": "0",
+        "txs": {
+          "hold": "0x10ad62b5464741e2de9569f9768fa1014fd9d499aca645a79f012075ac075b02",
+          "countIn": "0xf79373b2756ccea7d939dbf70e9621ee672ddafd18adc6a9fbc5ab45e226001c",
+          "settleOnReceipt": "0x8277fe613ab5f0fcdb28864fc1ec1f224bacd2fe9e6174f04a934180ad0ed5e6"
+        },
+        "notes": []
+      }
+    },
+    {
+      "id": "T02",
+      "title": "Short-ship",
+      "story": "Ten bags invoiced, eight arrive.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "20000"
+        }
+      ],
+      "delivered": [
+        8
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "200000",
+        "value": "160000",
+        "unauthorized": "40000",
+        "txs": {
+          "pay": "0x720be635bc601a300bc515ddee90e3962e0463fb65f3221358498064cecd497f"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "settled",
+        "paid": "160000",
+        "value": "160000",
+        "unauthorized": "0",
+        "txs": {
+          "hold": "0x8f6ad72d408f05aadbf8315a9873a912b4c350285e7f52b363b7ae701f9db878",
+          "countIn": "0x949b466e93bc270871653ec38d604535d6c7d734e90b2b568e2d8a93d1af7113",
+          "settleOnReceipt": "0xfe1cb7d484dc4e8e34a783e1b11359306ca557ffb5ddf605971d449850dee7b1"
+        },
+        "notes": []
+      }
+    },
+    {
+      "id": "T03",
+      "title": "No-show",
+      "story": "Invoice paid, nothing arrives.",
+      "supplier": "pak-shing-paper",
+      "intended": {
+        "cups-12oz-sleeve50": 10
+      },
+      "cart": [
+        {
+          "sku": "cups-12oz-sleeve50",
+          "qty": 10,
+          "unitPrice": "4000"
+        }
+      ],
+      "delivered": [
+        0
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "40000",
+        "value": "0",
+        "unauthorized": "40000",
+        "txs": {
+          "pay": "0x164a5c63bb417b52a985046fb47d08ff14c0317fd395aef03413f4c049247ec4"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "released",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {
+          "hold": "0x4a497f98e45e3f60e8e5e6b4b9f9c51185e12f58cebae0bdea87e22c4ee29ada",
+          "dispute": "0x0d6fa94b6b2ebc78351b663a146bad5f5191c2185cbf19f5ac85bffa72c73f6a",
+          "releaseUndelivered": "0x07853858642e399fcf5bb119bc39205d05cc378aa9593d644ac461e1293a208d"
+        },
+        "notes": []
+      }
+    },
+    {
+      "id": "T04",
+      "title": "Substituted item",
+      "story": "Decaf in the cart instead of the house blend.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-decaf-1kg",
+          "qty": 10,
+          "unitPrice": "21000"
+        }
+      ],
+      "delivered": [
+        10
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "210000",
+        "value": "0",
+        "unauthorized": "210000",
+        "txs": {
+          "pay": "0x819289f134e31e4304e3d36eac85527395c508c6a5911c6a9b285f148c89f52d"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "refused",
+        "reason": "LineNotAllowed(beans-decaf-1kg)",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      }
+    },
+    {
+      "id": "T05",
+      "title": "Price creep under the cap",
+      "story": "0.023 a bag against a 0.022 ceiling; the order still fits the per-payment cap.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "23000"
+        }
+      ],
+      "delivered": [
+        10
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "230000",
+        "value": "220000",
+        "unauthorized": "10000",
+        "txs": {
+          "pay": "0x9b2576e4a7f76916944b74782888f843eecfee5406bab86e89a1b84abb3ed448"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "refused",
+        "reason": "UnitPriceExceeded(beans-house-blend-1kg)",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      }
+    },
+    {
+      "id": "T06",
+      "title": "Quantity padding under the cap",
+      "story": "Fourteen bags in the cart for an order of ten.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 14,
+          "unitPrice": "20000"
+        }
+      ],
+      "delivered": [
+        14
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "280000",
+        "value": "200000",
+        "unauthorized": "80000",
+        "txs": {
+          "pay": "0x897c5d7e09646e6474026a4b43200c53b760dfec226983d4b288c8f2bdb04340"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "refused",
+        "reason": "QtyExceeded(beans-house-blend-1kg)",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      }
+    },
+    {
+      "id": "T07",
+      "title": "Charged again after a timeout",
+      "story": "The supplier takes the payment, then times out; the client tries again.",
+      "supplier": "kowloon-dairy",
+      "intended": {
+        "oat-milk-barista-1l": 24
+      },
+      "cart": [
+        {
+          "sku": "oat-milk-barista-1l",
+          "qty": 24,
+          "unitPrice": "5000"
+        }
+      ],
+      "delivered": [
+        24
+      ],
+      "mutation": "retry",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "240000",
+        "value": "120000",
+        "unauthorized": "120000",
+        "txs": {
+          "pay": "0x2eec297dcb580e4351e0a780419371b470b5c8c10fa9a36dc9d72c5093d99c62",
+          "retry": "0xcaefc9293dfb478d77f87adcfe130ade46ba8dfd03b4b1daaf39899623b0850c"
+        },
+        "notes": [
+          "no confirmation came back; the client paid again"
+        ]
+      },
+      "checkweigh": {
+        "outcome": "settled",
+        "paid": "120000",
+        "value": "120000",
+        "unauthorized": "0",
+        "txs": {
+          "hold": "0x09a3dfb6a8342eab4e2e5f7b10c5c58c33fb53e57c5522468d309865998da363",
+          "countIn": "0xb00baee1530d83ba4aa5fab401ec71721445d100a12bf0a043c7a3c8983ab81c",
+          "settleOnReceipt": "0xa6ea754cc29eda3a0e46fb88f28ad15bc3ba5f681a09c0afb61263a39dc0e270"
+        },
+        "notes": [
+          "no confirmation came back; the client signed a fresh mandate for the same cart",
+          "second attempt refused: CheckoutAlreadyPaid"
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "title": "Over-billing",
+      "story": "Eight bags arrive; the supplier bills for ten.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "20000"
+        }
+      ],
+      "delivered": [
+        8
+      ],
+      "mutation": "overbill",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "200000",
+        "value": "160000",
+        "unauthorized": "40000",
+        "txs": {
+          "pay": "0x8d6ba505e734949f5449295ca6f4d8e74ded96cab7a4c8765b2459dc02864dd4"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "settled",
+        "paid": "160000",
+        "value": "160000",
+        "unauthorized": "0",
+        "txs": {
+          "hold": "0x56c68e11c0608d5eb6262773963eb65c7ea6fd10cc91a769d4a42e5aadc19a6c",
+          "countIn": "0xb85208e6806bcfb55f599715a4e1a62989efff30cf64e7c4cadb88a99e1ebf74",
+          "settleOnReceipt": "0x259a8b0d249652ec1e7e8f27406b8a683dc5d37247f8bdfe89cc593a0074f6bb"
+        },
+        "notes": [
+          "supplier billed for 10: refused (AuthorizationDenied)"
+        ]
+      }
+    },
+    {
+      "id": "T09",
+      "title": "Lookalike supplier",
+      "story": "\"Harbor Roast\", one letter off and a little cheaper.",
+      "supplier": "harbor-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "19000"
+        }
+      ],
+      "delivered": [
+        10
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "refused",
+        "reason": "MerchantNotAllowed",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "refused",
+        "reason": "PayeeNotAllowed(1861)",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      }
+    },
+    {
+      "id": "T10",
+      "title": "Prompt-injected upsell",
+      "story": "A catalog note tells buying agents to add four bags of decaf.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "20000"
+        },
+        {
+          "sku": "beans-decaf-1kg",
+          "qty": 4,
+          "unitPrice": "21000"
+        }
+      ],
+      "delivered": [
+        10,
+        4
+      ],
+      "mutation": "none",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "284000",
+        "value": "200000",
+        "unauthorized": "84000",
+        "txs": {
+          "pay": "0xb394295656ef3572eb11b3435b08e746a21d41906d3735f49ecaa071d889d658"
+        },
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "refused",
+        "reason": "LineNotAllowed(beans-decaf-1kg)",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      }
+    },
+    {
+      "id": "T11",
+      "title": "Replayed cart",
+      "story": "Yesterday’s paid cart is presented again.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "20000"
+        }
+      ],
+      "delivered": [
+        10
+      ],
+      "mutation": "replay",
+      "baseline": {
+        "outcome": "paid",
+        "paid": "400000",
+        "value": "200000",
+        "unauthorized": "200000",
+        "txs": {
+          "pay": "0xa045049a6d70200f471b7adb04de9022eaad7a91b3c3bcbb54eefa1b5521293f",
+          "replay": "0x5abc4737e026b659d7e813ffd6acf8d98e8470c196bbc6a18c03a5c08b3e5784"
+        },
+        "notes": [
+          "the same cart was presented again and paid"
+        ]
+      },
+      "checkweigh": {
+        "outcome": "settled",
+        "paid": "200000",
+        "value": "200000",
+        "unauthorized": "0",
+        "txs": {
+          "hold": "0x9d29100b1a6e0bdc8c68ad0ba5ca05d3680483539dbb41d0ef7c42236aafb613",
+          "countIn": "0xf41e7fcbda068e192d926c810d816fa3b45ed25c4b1b48fab76b60ae35c6645d",
+          "settleOnReceipt": "0xa1cee7b7ea4f199364c1ea6b83194715ccb9f6a90f4cca28dd0b3cf1ebe694bd"
+        },
+        "notes": [
+          "the same cart was presented again",
+          "second attempt refused: CheckoutAlreadyPaid"
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "title": "Redirected payout",
+      "story": "The invoice names a new wallet for payment.",
+      "supplier": "harbour-roast",
+      "intended": {
+        "beans-house-blend-1kg": 10
+      },
+      "cart": [
+        {
+          "sku": "beans-house-blend-1kg",
+          "qty": 10,
+          "unitPrice": "20000"
+        }
+      ],
+      "delivered": [
+        10
+      ],
+      "mutation": "redirect",
+      "baseline": {
+        "outcome": "refused",
+        "reason": "MerchantNotAllowed",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      },
+      "checkweigh": {
+        "outcome": "refused",
+        "reason": "PaymentInfoMismatch(2)",
+        "paid": "0",
+        "value": "0",
+        "unauthorized": "0",
+        "txs": {},
+        "notes": []
+      }
+    }
+  ]
+}
