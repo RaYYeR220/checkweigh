@@ -10,7 +10,8 @@
  *
  * Keys come from the environment (never from files in the repo): FACILITATOR_KEY, OWNER_KEY, OWNER_PQ_SEED,
  * AGENT_KEY, MERCHANT_BEANS_KEY, MERCHANT_MILK_KEY, MERCHANT_CUPS_KEY, MERCHANT_TRAP1_KEY, MERCHANT_TRAP2_KEY,
- * and TREASURY_KEY in live mode. Writes <deployment>.fixture.json (addresses and ids only, no secrets).
+ * and TREASURY_KEY in live mode. Optional MANDATE_PERIOD / MANDATE_BUDGET / MANDATE_MAX_ORDERS override the café's
+ * standing order. Writes <deployment>.fixture.json (addresses and ids only, no secrets).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import {
@@ -200,12 +201,19 @@ async function main() {
 
   const block = await pub.getBlock();
   const payees = SUPPLIERS.filter((s) => s.onMandate).map((s) => BigInt(fixture.suppliers[s.slug].agentId));
+  // optional overrides, e.g. a demo mandate that renews daily so visitors don't exhaust a weekly limit
+  const overrides: Partial<OpenMandate> = {
+    ...(process.env.MANDATE_PERIOD ? { period: Number(process.env.MANDATE_PERIOD) } : {}),
+    ...(process.env.MANDATE_BUDGET ? { budget: BigInt(process.env.MANDATE_BUDGET) } : {}),
+    ...(process.env.MANDATE_MAX_ORDERS ? { maxOrdersPerPeriod: Number(process.env.MANDATE_MAX_ORDERS) } : {}),
+  };
   const mandate: OpenMandate = cafeMandate({
     account,
     agent,
     payees,
     now: Number(block.timestamp),
     arbiterId: BigInt(fixture.arbiter!.agentId),
+    overrides,
   });
   const mid = mandateId(mandate);
   const permissionId = slice(mid, 0, 4);

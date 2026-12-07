@@ -8,7 +8,9 @@
     "test": "pnpm -r test",
     "deploy:local": "cd contracts && DEPLOYMENT_NAME=local forge script script/Deploy.s.sol --rpc-url ${RPC_URL:-http://127.0.0.1:8547} --broadcast --slow",
     "bootstrap": "tsx scripts/bootstrap.ts",
-    "serve": "tsx scripts/serve.ts"
+    "serve": "tsx scripts/serve.ts",
+    "verify:onchain": "tsx scripts/verify-onchain.ts",
+    "trap-pack": "tsx eval/trap-pack.ts"
   },
   "devDependencies": {
     "@checkweigh/demo": "workspace:*",
