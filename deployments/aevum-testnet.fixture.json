@@ -1,0 +1,85 @@
+{
+  "chainId": 44005,
+  "mode": "live",
+  "deployment": "deployments/aevum-testnet.json",
+  "suppliers": {
+    "harbour-roast": {
+      "name": "Harbour Roast",
+      "agentId": "1858",
+      "wallet": "0x1C5eF5B5e007700251A91b4ecD2bCd6eC932685F",
+      "onMandate": true,
+      "registerTx": "0xb52af0d7e16db7f2e8b0f6ececa2fb437a03d18a8dd27257acb13db68d93bed0"
+    },
+    "kowloon-dairy": {
+      "name": "Kowloon Dairy Co",
+      "agentId": "1859",
+      "wallet": "0xC97e5D16C85b782be78f559F48e05E9473Abb7D9",
+      "onMandate": true,
+      "registerTx": "0xb30ad933bf16f76700c4e7cbf782ef67da99a514f0ee5513a93e46420947d826"
+    },
+    "pak-shing-paper": {
+      "name": "Pak Shing Paper",
+      "agentId": "1860",
+      "wallet": "0x61Bdf3Bd4eBEcdD6EDD36bF3C51254E41988e7A0",
+      "onMandate": true,
+      "registerTx": "0x4aedda6f1a322828cdfed0c6efc968aa3ad18d2896f6ef30937553f93f09284f"
+    },
+    "harbor-roast": {
+      "name": "Harbor Roast",
+      "agentId": "1861",
+      "wallet": "0x1E485495C9636d2e80A8D0c8A7D3B5647C76286a",
+      "onMandate": false,
+      "registerTx": "0xc08a10bc7c7bc84e3a6a459ab5c8e4465517dba9e1e71dcd72e312bf834ff578"
+    }
+  },
+  "arbiter": {
+    "name": "Kowloon Trade Mediation",
+    "agentId": "1862",
+    "wallet": "0x29aa6BF11C3bB63FFBD32Dcf5F5A85A597b09018"
+  },
+  "cafe": {
+    "name": "Lantern Lane Café",
+    "account": "0x9b7AB5625425C14100bd6bb1c9164d915E90B95d",
+    "owner": "0xFa273C3f4E59a6ba3fFc027f3ecb16c1D174aDA2",
+    "pqPublicKeyHash": "0x86cb58c28435ade3ad8d6ff8b7a3edb5194ea45eec7a831bae2a2d3400e0df79",
+    "agent": "0x3AfEB7Ab82E5061603663296AA4bF4b29b6Ddcc3",
+    "permissionId": "0xf71aa909",
+    "mandateId": "0xf71aa909a74645d20d43f02fac2cf0e5f1b5ae6ba06a939d23cdd3f1c81ea6cd",
+    "mandate": {
+      "account": "0x9b7AB5625425C14100bd6bb1c9164d915E90B95d",
+      "agent": "0x3AfEB7Ab82E5061603663296AA4bF4b29b6Ddcc3",
+      "payees": [
+        "1858",
+        "1859",
+        "1860"
+      ],
+      "lines": [
+        {
+          "sku": "0x6265616e732d686f7573652d626c656e642d316b670000000000000000000000",
+          "maxQty": 12,
+          "maxUnitPrice": "22000"
+        },
+        {
+          "sku": "0x637570732d31326f7a2d736c6565766535300000000000000000000000000000",
+          "maxQty": 20,
+          "maxUnitPrice": "5000"
+        },
+        {
+          "sku": "0x6f61742d6d696c6b2d626172697374612d316c00000000000000000000000000",
+          "maxQty": 24,
+          "maxUnitPrice": "6000"
+        }
+      ],
+      "maxPerOrder": "300000",
+      "budget": "2000000",
+      "period": 86400,
+      "maxOrdersPerPeriod": 40,
+      "notBefore": 1796685561,
+      "expiresAt": 1799277621,
+      "acceptanceWindow": 86400,
+      "arbiterId": "1862",
+      "salt": "0xd855835cc196fc5239e137cdc00550c3bc017344335189f6c49f873c7cbc62f6"
+    },
+    "setupUserOpTx": "0x9fb4fa892bb6029ba634ea12c518e767f4a76de85495547b4cd42226c4af90e6"
+  }
+}
