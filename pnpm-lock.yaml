@@ -11,12 +11,24 @@ importers:
       '@checkweigh/demo':
         specifier: workspace:*
         version: link:packages/demo
+      '@checkweigh/facilitator':
+        specifier: workspace:*
+        version: link:packages/facilitator
+      '@checkweigh/merchants':
+        specifier: workspace:*
+        version: link:packages/merchants
       '@checkweigh/sdk':
         specifier: workspace:*
         version: link:packages/sdk
+      '@hono/node-server':
+        specifier: ^2
+        version: 2.1.11(hono@4.13.23)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
+      hono:
+        specifier: ^4
+        version: 4.13.23
       tsx:
         specifier: ^4.20.0
         version: 4.23.15

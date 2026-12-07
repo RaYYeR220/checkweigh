@@ -39,7 +39,7 @@ export function createFacilitator(opts: FacilitatorOptions): Hono {
     client: relayer.client,
   };
 
-  const app = new Hono();
+  const app = new Hono({ strict: false });
 
   app.get('/supported', (c) =>
     c.json({

@@ -3,6 +3,8 @@
  * café counts in, and every cheating supplier is refused by the chain. See ../../facilitator/test/fork.ts for
  * the environment it needs.
  */
+import type { AddressInfo } from 'node:net';
+import { serve, type ServerType } from '@hono/node-server';
 import type { Hono } from 'hono';
 import { parseEventLogs, type Hex } from 'viem';
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
@@ -23,7 +25,7 @@ import {
   type PaymentRequired,
   type SettleResponse,
 } from '@checkweigh/sdk';
-import { createFacilitator, localFacilitator, paymentInfoToJson, paymentState } from '@checkweigh/facilitator';
+import { createFacilitator, httpFacilitator, localFacilitator, paymentInfoToJson, paymentState } from '@checkweigh/facilitator';
 import { createMerchants } from '../src/index.js';
 import { chainTime, forkSuite, loadWorld, payFor, revert, snapshot, tusd8, warp, type World } from '../../facilitator/test/fork.js';
 
@@ -144,6 +146,32 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     expect(v.status).toBe('held');
     expect(v.escrow).toMatchObject({ hasCollectedPayment: true, capturableAmount: '2000000', refundableAmount: '0' });
     expect(v.closedMandate.merchantId).toBe(w.fixture.suppliers['harbour-roast'].agentId);
+  });
+
+  it('also settles through a facilitator over HTTP', async () => {
+    const server = await new Promise<ServerType>((resolve) => {
+      const s = serve({ fetch: facilitator.fetch, port: 0, hostname: '127.0.0.1' }, () => resolve(s));
+    });
+    try {
+      const remote = httpFacilitator(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+      expect((await remote.supported()).extensions).toEqual(['ap2']);
+      const overHttp = createMerchants({
+        rpcUrl: w.rpc,
+        deployment: w.d,
+        fixture: w.fixture,
+        merchantKeys: w.merchantKeys,
+        settle: remote.settle,
+      });
+      const before = await tusd8(w, cafe().account);
+      const res = await post(overHttp, '/pak-shing-paper/checkout', { lines: [{ sku: 'cups-12oz-sleeve50', qty: 5 }], payer: cafe().account, mandateId: cafe().mandateId });
+      const payload = await payFor(w, (await res.json()) as PaymentRequired);
+      const paid = await post(overHttp, '/pak-shing-paper/checkout', {}, { [HEADER_PAYMENT_SIGNATURE]: encodeHeader(payload) });
+      expect(paid.status).toBe(200);
+      expect(((await paid.json()) as { order: { status: string } }).order.status).toBe('held');
+      expect(await tusd8(w, cafe().account)).toBe(before - 200_000n);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 
   it('short-ship: 8 of 10 counted in, settle on receipt pays the supplier for 8 and returns the rest', async () => {

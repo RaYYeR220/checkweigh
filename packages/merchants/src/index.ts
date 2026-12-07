@@ -315,7 +315,7 @@ export function createMerchants(opts: MerchantsOptions): Hono {
     return cart;
   };
 
-  const app = new Hono();
+  const app = new Hono({ strict: false });
 
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.message }, err.status);
