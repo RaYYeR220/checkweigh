@@ -98,6 +98,8 @@ export interface MerchantsOptions {
   merchantKeys: Record<string, Hex>;
   /** the facilitator's settle, in-process or over HTTP */
   settle: (body: FacilitatorRequest) => Promise<SettleResponse>;
+  /** seconds from order to promised delivery (default: next day). Demos use a short window. */
+  deliveryLeadSeconds?: number;
 }
 
 /** Delivery promised the next day; a quoted cart is good for 30 minutes. */
@@ -220,6 +222,8 @@ function applyBehaviour(lines: Line[], behaviour: Behaviour): Line[] {
 }
 
 export function createMerchants(opts: MerchantsOptions): Hono {
+  const lead = opts.deliveryLeadSeconds ?? DELIVERY_LEAD;
+  const cartTtl = Math.min(CART_TTL, lead);
   const d = opts.deployment;
   const chain = { ...aevum, id: d.chainId, rpcUrls: { default: { http: [opts.rpcUrl] } } };
   const client = createPublicClient({ chain, transport: http(opts.rpcUrl) }) as PublicClient;
@@ -326,7 +330,7 @@ export function createMerchants(opts: MerchantsOptions): Hono {
       total: a.amount,
       deliverBy: closed.deliverBy,
       // this storefront derives both times from one quote time, so the cart can be rebuilt exactly
-      expiresAt: closed.deliverBy - DELIVERY_LEAD + CART_TTL,
+      expiresAt: closed.deliverBy - lead + cartTtl,
     };
     if (!eq(checkoutHash(cart), a.checkoutHash)) throw new HttpError(409, 'previous cart cannot be reproduced');
     return cart;
@@ -397,8 +401,8 @@ export function createMerchants(opts: MerchantsOptions): Hono {
           merchantId: shop.agentId,
           orderRef: orderRefOf(body.orderRef, shop),
           lines: applyBehaviour(cartLines(shop, body.lines), behaviour),
-          deliverBy: now + DELIVERY_LEAD,
-          expiresAt: now + CART_TTL,
+          deliverBy: now + lead,
+          expiresAt: now + cartTtl,
         });
       }
       const merchantSignature = await signCheckout(shop.account!, d.mandateRegistry, checkout);
