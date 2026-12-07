@@ -266,7 +266,24 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
       await post(facilitator, '/settle', { x402Version: 2, paymentPayload: payload, paymentRequirements: pr.accepts[0] })
     ).json()) as SettleResponse;
     expect(again).toMatchObject({ success: true, transaction: body.transaction });
+
+    // and long after the payment's signature window has closed, a retry still finds its hold
+    await warp(w, Number(payload.payload.authorization.validBefore) - (await chainTime(w)) + 60);
+    const late = await pay('kowloon-dairy', payload, 'timeout-after-settle');
+    expect(late.status).toBe(200);
+    expect(((await late.json()) as { transaction: Hex }).transaction).toBe(body.transaction);
     expect(await tusd8(w, cafe().account)).toBe(before - 1_200_000n);
+  });
+
+  it('two settles of the same payment at once: one hold, both answered with it', async () => {
+    const before = await tusd8(w, cafe().account);
+    const pr = await quote('pak-shing-paper', [{ sku: 'cups-12oz-sleeve50', qty: 10 }]);
+    const payload = await payFor(w, pr);
+    const body = { x402Version: 2, paymentPayload: payload, paymentRequirements: pr.accepts[0] };
+    const [a, b] = (await Promise.all([post(facilitator, '/settle', body), post(facilitator, '/settle', body)].map(async (r) => (await r).json()))) as SettleResponse[];
+    expect(a.success && b.success).toBe(true);
+    expect(a.transaction).toBe(b.transaction);
+    expect(await tusd8(w, cafe().account)).toBe(before - 400_000n);
   });
 
   it('capture: over-capture is refused, what was counted in is paid, a late capture is refused', async () => {
