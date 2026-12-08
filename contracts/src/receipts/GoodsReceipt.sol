@@ -10,8 +10,10 @@ import {IAgentIdentity} from "../identity/IAgentIdentity.sol";
 /// @title GoodsReceipt
 /// @notice Goods-received notes for held orders: what was actually counted in, line by line.
 ///         The value of the latest receipt is the most a supplier can capture from the hold.
-/// @dev Signed by the buyer's agent (the mandate's session key) or posted by the paying account.
-///      While a dispute is open, the mandate's arbiter (an ERC-8004 identity) may post a final receipt.
+/// @dev Signed by the buyer's agent (the mandate's session key) or posted by the paying account, until the
+///      acceptance window closes. Revoking the mandate also revokes the agent's count-in rights, and a count-in
+///      posted by the account itself cannot be overridden by the agent. While a dispute is open, the mandate's
+///      arbiter (an ERC-8004 identity) may post a final receipt.
 contract GoodsReceipt is EIP712 {
     bytes32 public constant RECEIPT_TYPEHASH =
         keccak256("GoodsReceipt(bytes32 paymentInfoHash,uint32[] receivedQty,uint16 seq)");
@@ -31,6 +33,8 @@ contract GoodsReceipt is EIP712 {
 
     mapping(bytes32 paymentInfoHash => Receipt) internal _receipts;
     mapping(bytes32 paymentInfoHash => uint32[]) internal _received;
+    /// @notice the paying account counted this order in itself; the agent's receipts no longer apply
+    mapping(bytes32 paymentInfoHash => bool) public countedByAccount;
 
     event ReceiptRecorded(
         bytes32 indexed paymentInfoHash, uint16 seq, uint96 value, bool complete, address indexed by, bool arbitrated
@@ -45,6 +49,8 @@ contract GoodsReceipt is EIP712 {
     error QuantityDecreased(uint256 line);
     error ReceiptFinal();
     error DisputeWindowClosed();
+    error ReceiptWindowClosed();
+    error AgentRevoked();
 
     constructor(MandateRegistry registry, IAgentIdentity identity) {
         REGISTRY = registry;
@@ -64,6 +70,9 @@ contract GoodsReceipt is EIP712 {
             keccak256(abi.encode(RECEIPT_TYPEHASH, paymentInfoHash, keccak256(abi.encodePacked(receivedQty)), seq))
         );
         if (SignatureCheckerLib.isValidSignatureNowCalldata(ms.agent, digest, sig)) {
+            if (ms.revoked) revert AgentRevoked();
+            if (countedByAccount[paymentInfoHash]) revert ReceiptFinal();
+            _checkWindow(c, ms);
             _apply(paymentInfoHash, c, receivedQty, seq, false);
             return;
         }
@@ -82,7 +91,14 @@ contract GoodsReceipt is EIP712 {
     function recordByAccount(bytes32 paymentInfoHash, uint32[] calldata receivedQty) external {
         (MandateRegistry.Closed memory c, MandateRegistry.MandateState memory ms) = _context(paymentInfoHash);
         if (msg.sender != ms.account) revert BadSigner();
+        _checkWindow(c, ms);
         _apply(paymentInfoHash, c, receivedQty, _receipts[paymentInfoHash].seq + 1, false);
+        countedByAccount[paymentInfoHash] = true;
+    }
+
+    /// @dev after the acceptance window, silence counts as delivery: a late count-in must not undo that
+    function _checkWindow(MandateRegistry.Closed memory c, MandateRegistry.MandateState memory ms) internal view {
+        if (block.timestamp > uint256(c.deliverBy) + ms.acceptanceWindow) revert ReceiptWindowClosed();
     }
 
     function _apply(

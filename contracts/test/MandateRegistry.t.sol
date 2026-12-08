@@ -88,9 +88,15 @@ contract MandateRegistryTest is Fixture {
         assertEq(registry.linesOf(pih).length, 1);
     }
 
-    function test_presentTwiceReverts() public {
+    /// @dev Anyone may relay a closed mandate; relaying it again (or first) returns the same payment.
+    function test_presentTwiceIsANoOp() public {
         Presented memory p = _prepare(mandateId, _beansOrder(10, 200_000), beansKey);
-        _present(p);
+        (bytes32 pmHash, bytes32 pih) = _present(p);
+        vm.prank(address(0xBEEF));
+        (bytes32 pmHash2, bytes32 pih2) = _present(p);
+        assertEq(pmHash2, pmHash);
+        assertEq(pih2, pih);
+        p.pi.refundExpiry += 1; // any other PaymentInfo for the same closed mandate
         vm.expectRevert(MandateRegistry.AlreadyPresented.selector);
         _present(p);
     }

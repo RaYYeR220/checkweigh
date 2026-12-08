@@ -21,7 +21,16 @@ contract MandateRegistry is EIP712 {
     using MandateHash for Checkout;
     using MandateHash for PaymentMandate;
 
-    uint16 public constant MAX_FEE_BPS = 50;
+    /// @notice Protocol fee on every capture, fixed: PaymentInfo.minFeeBps = maxFeeBps = FEE_BPS.
+    uint16 public constant FEE_BPS = 50;
+    /// @notice Longest a cart may set its delivery date ahead of the time it is presented.
+    uint32 public constant MAX_LEAD = 30 days;
+    /// @notice Longest acceptance window an open mandate may set.
+    uint32 public constant MAX_ACCEPTANCE_WINDOW = 30 days;
+    /// @notice After the acceptance window, how long the supplier still has to capture (PaymentInfo.authorizationExpiry).
+    uint32 public constant CAPTURE_GRACE = 2 days;
+    /// @notice After the capture deadline, how long refunds stay possible (PaymentInfo.refundExpiry).
+    uint32 public constant REFUND_WINDOW = 7 days;
     bytes32 internal constant RECEIVE_WITH_AUTHORIZATION_TYPEHASH =
         keccak256("ReceiveWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce)");
 
@@ -72,8 +81,9 @@ contract MandateRegistry is EIP712 {
     mapping(bytes32 paymentInfoHash => Closed) internal _closed;
     mapping(bytes32 paymentInfoHash => Line[]) internal _lines;
     mapping(bytes32 paymentMandateHash => bytes32 paymentInfoHash) public paymentOfMandate;
-    /// @dev a merchant-signed cart can be paid exactly once, whatever mandate signature comes with it
-    mapping(bytes32 checkoutHash => bytes32 paymentInfoHash) public paymentOfCheckout;
+    /// @dev a merchant-signed cart can be paid once per paying account, whatever mandate signature comes with it
+    ///      (keyed by payer so nobody else can burn a cart by presenting it under their own mandate first)
+    mapping(address payer => mapping(bytes32 checkoutHash => bytes32 paymentInfoHash)) public paymentOfCheckout;
     mapping(address account => mapping(bytes32 digest => bytes32 mandateId)) public approvedMandateOf;
 
     event Wired(address operator, address policy, address feeReceiver);
@@ -105,6 +115,7 @@ contract MandateRegistry is EIP712 {
     error TotalMismatch();
     error OverPerOrder();
     error CheckoutExpired();
+    error DeliveryTooFar();
     error MandateMismatch();
     error PaymentInfoMismatch(uint8 field);
     error AlreadyPresented();
@@ -143,6 +154,7 @@ contract MandateRegistry is EIP712 {
         if (m.maxPerOrder == 0 || m.maxPerOrder > m.budget) revert InvalidMandate(3);
         if (m.period == 0 || m.maxOrdersPerPeriod == 0) revert InvalidMandate(4);
         if (m.expiresAt <= block.timestamp || m.notBefore >= m.expiresAt) revert InvalidMandate(5);
+        if (m.acceptanceWindow == 0 || m.acceptanceWindow > MAX_ACCEPTANCE_WINDOW) revert InvalidMandate(7);
 
         mandateId = m.hash();
         if (_mandates[mandateId].exists) revert MandateExists();
@@ -197,6 +209,8 @@ contract MandateRegistry is EIP712 {
 
     /// @notice Check a closed payment mandate (agent-signed) and the checkout it binds (merchant-signed)
     ///         against the open mandate, then approve the exact token authorization that funds the hold.
+    ///         Every PaymentInfo field is fixed by the mandate, the cart and this deployment (see `paymentInfoFor`),
+    ///         so presenting the same closed mandate again, by anyone, is a no-op that returns the same payment.
     function present(
         PaymentMandate calldata pm,
         bytes calldata agentSig,
@@ -208,7 +222,11 @@ contract MandateRegistry is EIP712 {
         if (!isActive(pm.mandateId)) revert MandateInactive();
 
         paymentMandateHash = pm.hash();
-        if (paymentOfMandate[paymentMandateHash] != bytes32(0)) revert AlreadyPresented();
+        bytes32 existing = paymentOfMandate[paymentMandateHash];
+        if (existing != bytes32(0)) {
+            if (existing == ESCROW.getHash(pi)) return (paymentMandateHash, existing);
+            revert AlreadyPresented();
+        }
         if (!SignatureCheckerLib.isValidSignatureNowCalldata(ms.agent, _hashTypedData(paymentMandateHash), agentSig)) {
             revert BadAgentSig();
         }
@@ -217,14 +235,15 @@ contract MandateRegistry is EIP712 {
         if (pm.checkoutHash != checkoutHash || pm.payeeId != co.merchantId || pm.amount != co.total) {
             revert MandateMismatch();
         }
-        if (paymentOfCheckout[checkoutHash] != bytes32(0)) revert CheckoutAlreadyPaid();
+        if (paymentOfCheckout[ms.account][checkoutHash] != bytes32(0)) revert CheckoutAlreadyPaid();
         if (!isPayee[pm.mandateId][co.merchantId]) revert PayeeNotAllowed(co.merchantId);
         address merchant = IDENTITY.getAgentWallet(co.merchantId);
         if (merchant == address(0)) revert UnknownMerchant();
         if (!SignatureCheckerLib.isValidSignatureNowCalldata(merchant, _hashTypedData(checkoutHash), merchantSig)) {
             revert BadMerchantSig();
         }
-        if (co.expiresAt < block.timestamp || co.deliverBy <= block.timestamp) revert CheckoutExpired();
+        if (co.expiresAt <= block.timestamp || co.deliverBy <= block.timestamp) revert CheckoutExpired();
+        if (co.deliverBy > block.timestamp + MAX_LEAD) revert DeliveryTooFar();
 
         _checkLines(pm.mandateId, co);
         if (co.total > ms.maxPerOrder) revert OverPerOrder();
@@ -246,7 +265,7 @@ contract MandateRegistry is EIP712 {
             lines.push(co.lines[i]);
         }
         paymentOfMandate[paymentMandateHash] = paymentInfoHash;
-        paymentOfCheckout[checkoutHash] = paymentInfoHash;
+        paymentOfCheckout[ms.account][checkoutHash] = paymentInfoHash;
         approvedMandateOf[pi.payer][digestFor(pi)] = pm.mandateId;
 
         emit PaymentMandatePresented(
@@ -282,14 +301,46 @@ contract MandateRegistry is EIP712 {
         if (pi.receiver != merchant) revert PaymentInfoMismatch(2);
         if (pi.token != TOKEN) revert PaymentInfoMismatch(3);
         if (pi.maxAmount != co.total) revert PaymentInfoMismatch(4);
-        if (pi.preApprovalExpiry > co.expiresAt || pi.preApprovalExpiry <= block.timestamp) revert PaymentInfoMismatch(5);
-        if (pi.authorizationExpiry < uint256(co.deliverBy) + ms.acceptanceWindow) revert PaymentInfoMismatch(6);
-        if (pi.maxFeeBps > MAX_FEE_BPS) revert PaymentInfoMismatch(7);
+        if (pi.preApprovalExpiry != co.expiresAt) revert PaymentInfoMismatch(5);
+        uint256 captureBy = _captureDeadline(ms, co);
+        if (pi.authorizationExpiry != captureBy) revert PaymentInfoMismatch(6);
+        if (pi.minFeeBps != FEE_BPS || pi.maxFeeBps != FEE_BPS) revert PaymentInfoMismatch(7);
         if (pi.feeReceiver != feeReceiver) revert PaymentInfoMismatch(8);
         if (pi.salt != X402Binding.salt(merchant, policy, uint256(paymentMandateHash))) revert PaymentInfoMismatch(9);
+        if (pi.refundExpiry != captureBy + REFUND_WINDOW) revert PaymentInfoMismatch(10);
+    }
+
+    /// @dev the supplier may capture until the acceptance window has closed plus a grace period
+    function _captureDeadline(MandateState storage ms, Checkout calldata co) internal view returns (uint256) {
+        return uint256(co.deliverBy) + ms.acceptanceWindow + CAPTURE_GRACE;
     }
 
     // ── views ────────────────────────────────────────────────────────────
+
+    /// @notice The only PaymentInfo `present` accepts for this mandate, cart and closed mandate.
+    function paymentInfoFor(bytes32 mandateId, Checkout calldata co, bytes32 paymentMandateHash)
+        external
+        view
+        returns (AuthCaptureEscrow.PaymentInfo memory pi)
+    {
+        MandateState storage ms = _mandates[mandateId];
+        address merchant = IDENTITY.getAgentWallet(co.merchantId);
+        uint256 captureBy = _captureDeadline(ms, co);
+        pi = AuthCaptureEscrow.PaymentInfo({
+            operator: operator,
+            payer: ms.account,
+            receiver: merchant,
+            token: TOKEN,
+            maxAmount: uint120(co.total),
+            preApprovalExpiry: co.expiresAt,
+            authorizationExpiry: uint48(captureBy),
+            refundExpiry: uint48(captureBy + REFUND_WINDOW),
+            minFeeBps: FEE_BPS,
+            maxFeeBps: FEE_BPS,
+            feeReceiver: feeReceiver,
+            salt: X402Binding.salt(merchant, policy, uint256(paymentMandateHash))
+        });
+    }
 
     /// @notice The EIP-3009 ReceiveWithAuthorization digest the payer signs to fund this hold.
     function digestFor(AuthCaptureEscrow.PaymentInfo calldata pi) public view returns (bytes32) {

@@ -74,10 +74,10 @@ contract CheckweighOperatorTest is StackFixture {
 
         bytes memory sigOk = _merchantSig(
             beansKey,
-            keccak256(abi.encode(operator.CAPTURE_TYPEHASH(), pih, uint256(1_600_000), uint256(0), feeReceiver, e.capturableAmount, e.refundableAmount))
+            keccak256(abi.encode(operator.CAPTURE_TYPEHASH(), pih, uint256(1_600_000), uint256(8_000), feeReceiver, e.capturableAmount, e.refundableAmount))
         );
-        operator.capture(p.pi, 1_600_000, 0, feeReceiver, beans, address(policy), uint256(p.pmHash), e, sigOk);
-        assertEq(_tusd8Balance(beans), 1_600_000);
+        operator.capture(p.pi, 1_600_000, 8_000, feeReceiver, beans, address(policy), uint256(p.pmHash), e, sigOk);
+        assertEq(_tusd8Balance(beans), 1_600_000 - 8_000, "the fee is fixed at 0.5%");
     }
 
     function test_captureSignatureIsSingleUse() public {
@@ -86,11 +86,11 @@ contract CheckweighOperatorTest is StackFixture {
         CheckweighOperator.ExpectedBalances memory e = CheckweighOperator.ExpectedBalances(2_000_000, 0);
         bytes memory sig = _merchantSig(
             beansKey,
-            keccak256(abi.encode(operator.CAPTURE_TYPEHASH(), pih, uint256(800_000), uint256(0), feeReceiver, e.capturableAmount, e.refundableAmount))
+            keccak256(abi.encode(operator.CAPTURE_TYPEHASH(), pih, uint256(800_000), uint256(4_000), feeReceiver, e.capturableAmount, e.refundableAmount))
         );
-        operator.capture(p.pi, 800_000, 0, feeReceiver, beans, address(policy), uint256(p.pmHash), e, sig);
+        operator.capture(p.pi, 800_000, 4_000, feeReceiver, beans, address(policy), uint256(p.pmHash), e, sig);
         vm.expectRevert(CheckweighOperator.UnexpectedPaymentState.selector);
-        operator.capture(p.pi, 800_000, 0, feeReceiver, beans, address(policy), uint256(p.pmHash), e, sig);
+        operator.capture(p.pi, 800_000, 4_000, feeReceiver, beans, address(policy), uint256(p.pmHash), e, sig);
     }
 
     function test_captureNeedsTheSuppliersConsent() public {

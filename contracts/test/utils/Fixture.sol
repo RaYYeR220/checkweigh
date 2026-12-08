@@ -11,6 +11,7 @@ import {IAgentIdentity} from "../../src/identity/IAgentIdentity.sol";
 
 /// @notice The café scenario: one owner account, one purchasing agent, three suppliers on QDay AgentIdentity.
 abstract contract Fixture is KernelHelper {
+    uint32 internal constant ACCEPTANCE_WINDOW = 1 days;
     bytes32 internal constant SKU_BEANS = "beans-house-blend-1kg";
     bytes32 internal constant SKU_CUPS = "cups-12oz-sleeve50";
     bytes32 internal constant SKU_OAT = "oat-milk-barista-1l";
@@ -75,7 +76,7 @@ abstract contract Fixture is KernelHelper {
             maxOrdersPerPeriod: 5,
             notBefore: uint48(block.timestamp),
             expiresAt: uint48(block.timestamp + 30 days),
-            acceptanceWindow: 1 days,
+            acceptanceWindow: ACCEPTANCE_WINDOW,
             arbiterId: 0,
             salt: keccak256("cafe mandate 1")
         });
@@ -121,17 +122,18 @@ abstract contract Fixture is KernelHelper {
         view
         returns (AuthCaptureEscrow.PaymentInfo memory)
     {
-        uint48 authExpiry = uint48(co.deliverBy + 2 days);
+        // the only PaymentInfo the registry accepts: every field follows from the cart and the mandate
+        uint48 authExpiry = uint48(co.deliverBy + ACCEPTANCE_WINDOW + 2 days);
         return AuthCaptureEscrow.PaymentInfo({
             operator: registry.operator(),
             payer: account,
             receiver: merchant,
             token: Aevum.TUSD8,
             maxAmount: uint120(co.total),
-            preApprovalExpiry: uint48(block.timestamp + 30 minutes),
+            preApprovalExpiry: co.expiresAt,
             authorizationExpiry: authExpiry,
             refundExpiry: authExpiry + 7 days,
-            minFeeBps: 0,
+            minFeeBps: 50,
             maxFeeBps: 50,
             feeReceiver: feeReceiver,
             salt: registry.saltFor(merchant, pmHash)

@@ -21,7 +21,9 @@ import {X402Binding} from "./X402Binding.sol";
 ///         - settleOnReceipt: capture what was counted in, release the rest once the order is closed;
 ///         - releaseUndelivered: release the whole hold when the buyer disputed and nothing was counted in;
 ///         - claimAfterWindow: the supplier takes the hold when the buyer stayed silent past the acceptance window.
-///         Each final settlement writes an ERC-8004 fill-rate entry for the supplier.
+///         While a dispute is open and the mandate names an arbiter, nothing closes before the acceptance window
+///         ends, so the arbiter's ruling cannot be raced. Each final settlement of a funded hold records the
+///         supplier's fill rate here and in the ERC-8004 reputation registry.
 contract CheckweighOperator is EIP712, ReentrancyGuard {
     struct ExpectedBalances {
         uint256 capturableAmount;
@@ -42,7 +44,15 @@ contract CheckweighOperator is EIP712, ReentrancyGuard {
     CheckweighPolicy public immutable POLICY;
     ReputationRegistry public immutable REPUTATION;
 
+    struct FillRecord {
+        uint64 orders;
+        uint96 ordered;
+        uint96 delivered;
+    }
+
     mapping(bytes32 paymentInfoHash => bool) public closed;
+    /// @notice settled orders per supplier (ERC-8004 agentId): the fill-rate record kept by the operator itself
+    mapping(uint256 merchantId => FillRecord) public fillRecordOf;
 
     event Held(bytes32 indexed paymentInfoHash, address indexed payer, address indexed receiver, uint256 amount);
     event Captured(bytes32 indexed paymentInfoHash, uint256 amount, uint256 feeAmount);
@@ -189,7 +199,7 @@ contract CheckweighOperator is EIP712, ReentrancyGuard {
         uint256 owed = POLICY.capturable(paymentInfo);
         if (owed > 0) _captureWithFee(paymentInfo, pih, owed);
         MandateRegistry.Closed memory c = REGISTRY.closedOf(pih);
-        if (r.complete || r.arbitrated || block.timestamp > c.deliverBy) {
+        if (r.complete || r.arbitrated || (block.timestamp > c.deliverBy && !_awaitingArbiter(r, c))) {
             _releaseAndClose(paymentInfo, pih);
         } else if (owed == 0) {
             revert NothingToSettle();
@@ -204,7 +214,7 @@ contract CheckweighOperator is EIP712, ReentrancyGuard {
         bytes32 pih = _checkBinding(paymentInfo, paymentInfo.receiver, address(POLICY), saltNonce);
         GoodsReceipt.Receipt memory r = RECEIPTS.receiptOf(pih);
         MandateRegistry.Closed memory c = REGISTRY.closedOf(pih);
-        if (r.exists || !r.disputed || block.timestamp <= c.deliverBy) revert NotReleasable();
+        if (r.exists || !r.disputed || block.timestamp <= c.deliverBy || _awaitingArbiter(r, c)) revert NotReleasable();
         _releaseAndClose(paymentInfo, pih);
     }
 
@@ -231,10 +241,18 @@ contract CheckweighOperator is EIP712, ReentrancyGuard {
         emit Captured(pih, amount, fee);
     }
 
+    /// @dev a dispute is open, the mandate names an arbiter and the acceptance window (the arbiter's time) is still open
+    function _awaitingArbiter(GoodsReceipt.Receipt memory r, MandateRegistry.Closed memory c) internal view returns (bool) {
+        if (!r.disputed || r.arbitrated) return false;
+        MandateRegistry.MandateState memory ms = REGISTRY.mandateOf(c.mandateId);
+        return ms.arbiterId != 0 && block.timestamp <= uint256(c.deliverBy) + ms.acceptanceWindow;
+    }
+
     function _releaseAndClose(AuthCaptureEscrow.PaymentInfo calldata pi, bytes32 pih) internal {
         if (closed[pih]) revert AlreadyClosed();
+        (bool funded, uint120 held, uint120 refundable) = ESCROW.paymentState(pih);
+        if (!funded) revert NothingToSettle(); // a presented order that was never held has nothing to close
         closed[pih] = true;
-        (, uint120 held, uint120 refundable) = ESCROW.paymentState(pih);
         if (held > 0) {
             ESCROW.void(pi);
             POLICY.onRelease(pih, uint96(held));
@@ -242,6 +260,10 @@ contract CheckweighOperator is EIP712, ReentrancyGuard {
         }
         MandateRegistry.Closed memory c = REGISTRY.closedOf(pih);
         uint8 fill = uint8(uint256(refundable) * 100 / c.amount);
+        FillRecord storage f = fillRecordOf[c.merchantId];
+        f.orders += 1;
+        f.ordered += c.amount;
+        f.delivered += uint96(refundable);
         emit Closed(pih, refundable, c.amount, fill);
         // an unavailable reputation registry must never block settlement
         try REPUTATION.giveFeedback(c.merchantId, int128(uint128(fill)), 0, "fill-rate", "checkweigh", "", "", pih) {}
