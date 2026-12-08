@@ -4,7 +4,7 @@ import { MemoryPaymentStore } from '@checkweigh/sdk';
 import { cafeFromFixture, runNight, SCRIPTED_PLAN, type Behaviour, type NightOptions, type RunEvent } from '@checkweigh/agent';
 import { fetcher, getApps } from '@/lib/server/apps';
 import { deliverySeconds, missingKeys, publicClient, requireKey, world } from '@/lib/server/config';
-import { busyResponse, tryLock } from '@/lib/server/lock';
+import { busyResponse, rateLimited, tryLock } from '@/lib/server/lock';
 import { recycleToCafe } from '@/lib/server/recycle';
 import { sseResponse } from '@/lib/server/sse';
 import { humanizeSkus, itemWords } from '@/lib/server/view';
@@ -106,6 +106,8 @@ export async function POST(req: Request) {
   const veniceKey = process.env.VENICE_API_KEY;
   const wantsPlanner = Boolean(body.usePlanner && veniceKey);
 
+  const limited = rateLimited(req);
+  if (limited) return limited;
   const release = tryLock('a night of orders');
   if (typeof release !== 'function') return busyResponse(release.busy);
 

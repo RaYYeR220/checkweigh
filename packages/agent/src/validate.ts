@@ -42,7 +42,7 @@ export function checkCart(args: {
     if (line.unitPrice > rule.maxUnitPrice) {
       issues.push({
         code: 'unit_price_over_mandate',
-        detail: `${label} at ${formatTusd8(line.unitPrice)} is over the ceiling of ${formatTusd8(rule.maxUnitPrice)}`,
+        detail: `${label} at ${formatTusd8(line.unitPrice, 3)} is over the ceiling of ${formatTusd8(rule.maxUnitPrice, 3)}`,
       });
     }
     const want = asked[label];
@@ -56,7 +56,7 @@ export function checkCart(args: {
   }
   if (total !== cart.total) issues.push({ code: 'total_mismatch', detail: 'cart total does not add up' });
   if (cart.total > mandate.maxPerOrder) {
-    issues.push({ code: 'over_per_order', detail: `${formatTusd8(cart.total)} is over the per-order limit of ${formatTusd8(mandate.maxPerOrder)}` });
+    issues.push({ code: 'over_per_order', detail: `${formatTusd8(cart.total, 3)} is over the per-order limit of ${formatTusd8(mandate.maxPerOrder, 3)}` });
   }
   if (cart.expiresAt <= now) issues.push({ code: 'expired', detail: 'the cart has expired' });
   return issues;
@@ -65,8 +65,9 @@ export function checkCart(args: {
 /** Mandate limits in plain words, for the planner prompt and the UI. */
 export function describeMandate(m: OpenMandate, names: Record<string, string>, catalogTitles: Record<string, string>): string {
   const items = m.lines
-    .map((r) => `${catalogTitles[hexLabel(r.sku)] ?? hexLabel(r.sku)} (${hexLabel(r.sku)}): at most ${r.maxQty} per order, at most ${formatTusd8(r.maxUnitPrice)} tUSD8 each`)
+    .map((r) => `${catalogTitles[hexLabel(r.sku)] ?? hexLabel(r.sku)} (${hexLabel(r.sku)}): at most ${r.maxQty} per order, at most ${formatTusd8(r.maxUnitPrice, 3)} tUSD8 each`)
     .join('\n');
   const who = m.payees.map((id) => names[id.toString()] ?? `#${id}`).join(', ');
-  return `Suppliers: ${who}\nItems:\n${items}\nAt most ${formatTusd8(m.maxPerOrder)} tUSD8 per order, ${formatTusd8(m.budget)} tUSD8 per ${m.period === 604_800 ? 'week' : 'period'}, ${m.maxOrdersPerPeriod} orders.`;
+  const period = m.period === 604_800 ? 'week' : m.period === 86_400 ? 'day' : `${m.period} seconds`;
+  return `Suppliers: ${who}\nItems:\n${items}\nAt most ${formatTusd8(m.maxPerOrder, 3)} tUSD8 per order, ${formatTusd8(m.budget, 3)} tUSD8 and ${m.maxOrdersPerPeriod} orders per ${period}.`;
 }
