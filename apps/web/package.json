@@ -1,0 +1,32 @@
+{
+  "name": "@checkweigh/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@checkweigh/agent": "workspace:*",
+    "@checkweigh/demo": "workspace:*",
+    "@checkweigh/facilitator": "workspace:*",
+    "@checkweigh/merchants": "workspace:*",
+    "@checkweigh/sdk": "workspace:*",
+    "hono": "^4",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9.0"
+  }
+}
