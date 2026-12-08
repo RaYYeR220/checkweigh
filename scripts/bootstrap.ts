@@ -10,7 +10,7 @@
  *
  * Keys come from the environment (never from files in the repo): FACILITATOR_KEY, OWNER_KEY, OWNER_PQ_SEED,
  * AGENT_KEY, MERCHANT_BEANS_KEY, MERCHANT_MILK_KEY, MERCHANT_CUPS_KEY, MERCHANT_TRAP1_KEY, MERCHANT_TRAP2_KEY,
- * and TREASURY_KEY in live mode. Optional MANDATE_PERIOD / MANDATE_BUDGET / MANDATE_MAX_ORDERS override the café's
+ * and TREASURY_KEY in live mode. Optional MANDATE_PERIOD / MANDATE_BUDGET / MANDATE_MAX_ORDERS / MANDATE_WINDOW override the café's
  * standing order. Writes <deployment>.fixture.json (addresses and ids only, no secrets).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -206,6 +206,7 @@ async function main() {
     ...(process.env.MANDATE_PERIOD ? { period: Number(process.env.MANDATE_PERIOD) } : {}),
     ...(process.env.MANDATE_BUDGET ? { budget: BigInt(process.env.MANDATE_BUDGET) } : {}),
     ...(process.env.MANDATE_MAX_ORDERS ? { maxOrdersPerPeriod: Number(process.env.MANDATE_MAX_ORDERS) } : {}),
+    ...(process.env.MANDATE_WINDOW ? { acceptanceWindow: Number(process.env.MANDATE_WINDOW) } : {}),
   };
   const mandate: OpenMandate = cafeMandate({
     account,

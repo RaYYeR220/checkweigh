@@ -37,3 +37,4 @@ Thumbs.db
 deployments/anvil-*.json
 contracts/broadcast/
 deployments/local*.json
+.vercel

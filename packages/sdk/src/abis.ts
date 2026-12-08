@@ -29,6 +29,19 @@ export const mandateRegistryAbi = [
   },
   {
     "type": "function",
+    "name": "CAPTURE_GRACE",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "COLLECTOR",
     "inputs": [],
     "outputs": [
@@ -55,6 +68,19 @@ export const mandateRegistryAbi = [
   },
   {
     "type": "function",
+    "name": "FEE_BPS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint16",
+        "internalType": "uint16"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "IDENTITY",
     "inputs": [],
     "outputs": [
@@ -68,13 +94,39 @@ export const mandateRegistryAbi = [
   },
   {
     "type": "function",
-    "name": "MAX_FEE_BPS",
+    "name": "MAX_ACCEPTANCE_WINDOW",
     "inputs": [],
     "outputs": [
       {
         "name": "",
-        "type": "uint16",
-        "internalType": "uint16"
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_LEAD",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "REFUND_WINDOW",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
       }
     ],
     "stateMutability": "view"
@@ -761,8 +813,153 @@ export const mandateRegistryAbi = [
   },
   {
     "type": "function",
+    "name": "paymentInfoFor",
+    "inputs": [
+      {
+        "name": "mandateId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "co",
+        "type": "tuple",
+        "internalType": "struct Checkout",
+        "components": [
+          {
+            "name": "merchantId",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "orderRef",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          },
+          {
+            "name": "lines",
+            "type": "tuple[]",
+            "internalType": "struct Line[]",
+            "components": [
+              {
+                "name": "sku",
+                "type": "bytes32",
+                "internalType": "bytes32"
+              },
+              {
+                "name": "qty",
+                "type": "uint32",
+                "internalType": "uint32"
+              },
+              {
+                "name": "unitPrice",
+                "type": "uint96",
+                "internalType": "uint96"
+              }
+            ]
+          },
+          {
+            "name": "total",
+            "type": "uint96",
+            "internalType": "uint96"
+          },
+          {
+            "name": "deliverBy",
+            "type": "uint48",
+            "internalType": "uint48"
+          },
+          {
+            "name": "expiresAt",
+            "type": "uint48",
+            "internalType": "uint48"
+          }
+        ]
+      },
+      {
+        "name": "paymentMandateHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "pi",
+        "type": "tuple",
+        "internalType": "struct AuthCaptureEscrow.PaymentInfo",
+        "components": [
+          {
+            "name": "operator",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "payer",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "receiver",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "token",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "maxAmount",
+            "type": "uint120",
+            "internalType": "uint120"
+          },
+          {
+            "name": "preApprovalExpiry",
+            "type": "uint48",
+            "internalType": "uint48"
+          },
+          {
+            "name": "authorizationExpiry",
+            "type": "uint48",
+            "internalType": "uint48"
+          },
+          {
+            "name": "refundExpiry",
+            "type": "uint48",
+            "internalType": "uint48"
+          },
+          {
+            "name": "minFeeBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxFeeBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "feeReceiver",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "salt",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "paymentOfCheckout",
     "inputs": [
+      {
+        "name": "payer",
+        "type": "address",
+        "internalType": "address"
+      },
       {
         "name": "checkoutHash",
         "type": "bytes32",
@@ -1307,6 +1504,11 @@ export const mandateRegistryAbi = [
   {
     "type": "error",
     "name": "CheckoutExpired",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "DeliveryTooFar",
     "inputs": []
   },
   {
@@ -2043,6 +2245,35 @@ export const checkweighOperatorAbi = [
         "name": "extensions",
         "type": "uint256[]",
         "internalType": "uint256[]"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "fillRecordOf",
+    "inputs": [
+      {
+        "name": "merchantId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "orders",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "ordered",
+        "type": "uint96",
+        "internalType": "uint96"
+      },
+      {
+        "name": "delivered",
+        "type": "uint96",
+        "internalType": "uint96"
       }
     ],
     "stateMutability": "view"
@@ -3407,6 +3638,25 @@ export const goodsReceiptAbi = [
   },
   {
     "type": "function",
+    "name": "countedByAccount",
+    "inputs": [
+      {
+        "name": "paymentInfoHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "dispute",
     "inputs": [
       {
@@ -3694,6 +3944,11 @@ export const goodsReceiptAbi = [
   },
   {
     "type": "error",
+    "name": "AgentRevoked",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "BadSigner",
     "inputs": []
   },
@@ -3732,6 +3987,11 @@ export const goodsReceiptAbi = [
   {
     "type": "error",
     "name": "ReceiptFinal",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ReceiptWindowClosed",
     "inputs": []
   },
   {

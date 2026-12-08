@@ -14,9 +14,7 @@ import {
   voidTypes,
 } from './typedData.js';
 import { checkoutTotal, sortLines, type Checkout, type Line, type PaymentInfo, type PaymentMandate } from './types.js';
-
-/** Max Checkweigh fee the registry accepts, in basis points. */
-export const MAX_FEE_BPS = 50;
+import { FEE_BPS, captureDeadlineFor, refundDeadlineFor } from './terms.js';
 
 export function buildCheckout(args: {
   merchantId: bigint;
@@ -40,9 +38,10 @@ export function buildPaymentMandate(mandateId: Hex, checkout: Checkout, issuedAt
 }
 
 /**
- * The escrow PaymentInfo for a closed mandate — every field the registry checks.
- * preApprovalExpiry = now + maxTimeoutSeconds (≤ checkout.expiresAt);
- * authorizationExpiry = deliverBy + acceptanceWindow + captureGrace.
+ * The escrow PaymentInfo for a closed mandate: the only one MandateRegistry accepts.
+ * preApprovalExpiry = checkout.expiresAt;
+ * authorizationExpiry = deliverBy + acceptanceWindow + CAPTURE_GRACE; refundExpiry = that + REFUND_WINDOW;
+ * minFeeBps = maxFeeBps = FEE_BPS.
  */
 export function buildPaymentInfo(args: {
   deployment: Pick<Deployment, 'checkweighOperator' | 'checkweighPolicy' | 'feeReceiver'>;
@@ -51,25 +50,21 @@ export function buildPaymentInfo(args: {
   checkout: Checkout;
   paymentMandateHash: Hex;
   acceptanceWindow: number;
-  now: number;
-  maxTimeoutSeconds?: number;
-  captureGrace?: number;
-  refundWindow?: number;
-  maxFeeBps?: number;
+  /** kept for callers; the terms no longer depend on it */
+  now?: number;
 }): PaymentInfo {
-  const preApprovalExpiry = Math.min(args.now + (args.maxTimeoutSeconds ?? 600), args.checkout.expiresAt);
-  const authorizationExpiry = args.checkout.deliverBy + args.acceptanceWindow + (args.captureGrace ?? 2 * 86_400);
+  const { deliverBy, expiresAt } = args.checkout;
   return {
     operator: args.deployment.checkweighOperator,
     payer: args.payer,
     receiver: args.merchantWallet,
     token: AEVUM.tUSD8,
     maxAmount: args.checkout.total,
-    preApprovalExpiry,
-    authorizationExpiry,
-    refundExpiry: authorizationExpiry + (args.refundWindow ?? 7 * 86_400),
-    minFeeBps: 0,
-    maxFeeBps: args.maxFeeBps ?? MAX_FEE_BPS,
+    preApprovalExpiry: expiresAt,
+    authorizationExpiry: captureDeadlineFor(deliverBy, args.acceptanceWindow),
+    refundExpiry: refundDeadlineFor(deliverBy, args.acceptanceWindow),
+    minFeeBps: FEE_BPS,
+    maxFeeBps: FEE_BPS,
     feeReceiver: args.deployment.feeReceiver,
     salt: bindSalt(args.merchantWallet, args.deployment.checkweighPolicy, BigInt(args.paymentMandateHash)),
   };

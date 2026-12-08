@@ -2,7 +2,7 @@
  * The agent's own pre-checks: a cart is only signed if it is what the agent asked for and fits the mandate.
  * These checks are a courtesy (they save a refused transaction); the binding ones run on-chain.
  */
-import { formatTusd8, hexLabel, type Checkout, type OpenMandate } from '@checkweigh/sdk';
+import { formatTusd8, hexLabel, MAX_LEAD, type Checkout, type OpenMandate } from '@checkweigh/sdk';
 
 export interface CartIssue {
   code:
@@ -13,6 +13,7 @@ export interface CartIssue {
     | 'over_per_order'
     | 'not_what_was_asked'
     | 'total_mismatch'
+    | 'delivery_too_far'
     | 'expired';
   detail: string;
 }
@@ -59,6 +60,9 @@ export function checkCart(args: {
     issues.push({ code: 'over_per_order', detail: `${formatTusd8(cart.total, 3)} is over the per-order limit of ${formatTusd8(mandate.maxPerOrder, 3)}` });
   }
   if (cart.expiresAt <= now) issues.push({ code: 'expired', detail: 'the cart has expired' });
+  if (cart.deliverBy > now + MAX_LEAD) {
+    issues.push({ code: 'delivery_too_far', detail: 'the delivery date is more than 30 days out' });
+  }
   return issues;
 }
 

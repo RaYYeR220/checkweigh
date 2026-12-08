@@ -1,4 +1,5 @@
 import type { Address, Hex } from 'viem';
+import { FEE_BPS } from './terms.js';
 import { AEVUM, type Deployment } from './chain.js';
 import { bindSalt, toBytes32Hex } from './hash.js';
 import type { Checkout, PaymentInfo, PaymentMandate } from './types.js';
@@ -150,7 +151,6 @@ export function buildRequirements(args: {
   captureDeadline: number;
   refundDeadline: number;
   maxTimeoutSeconds?: number;
-  maxFeeBps?: number;
 }): PaymentRequirements {
   return {
     scheme: 'auth-capture',
@@ -170,8 +170,8 @@ export function buildRequirements(args: {
       captureMode: 'deferred',
       captureDeadline: args.captureDeadline,
       refundDeadline: args.refundDeadline,
-      minFeeBps: 0,
-      maxFeeBps: args.maxFeeBps ?? 50,
+      minFeeBps: FEE_BPS,
+      maxFeeBps: FEE_BPS,
       feeRecipient: args.deployment.feeReceiver,
       assetTransferMethod: 'eip3009',
     },

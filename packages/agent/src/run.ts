@@ -300,7 +300,10 @@ export async function* runNight(deps: RunDeps, opts: NightOptions): AsyncGenerat
   for (const o of open.filter((x) => x.counted?.complete)) for await (const e of close(o, 'settleOnReceipt')) { results.push(e); yield e; }
   const later = open.filter((x) => !x.counted?.complete && (x.counted || x.disputed));
   if (later.length) {
-    const until = Math.max(...later.map((x) => x.deliverBy)) + 2;
+    // a dispute under a mandate that names an arbiter stays open for the arbiter until the acceptance window ends
+    const { arbiterId, acceptanceWindow } = deps.cafe.mandate;
+    const closesAt = (x: Open) => x.deliverBy + (x.disputed && arbiterId !== 0n ? acceptanceWindow : 0);
+    const until = Math.max(...later.map(closesAt)) + 2;
     const wait = until - (await chainNow(deps.client));
     if (wait > (opts.maxWaitSeconds ?? 300)) {
       yield { type: 'error', message: `delivery date is ${wait}s away; closing later` };

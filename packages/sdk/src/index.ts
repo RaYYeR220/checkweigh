@@ -5,6 +5,7 @@ export * from './hash.js';
 export * from './kernel.js';
 export * from './pq.js';
 export * from './userop.js';
+export * from './terms.js';
 export * from './orders.js';
 export * from './x402.js';
 export * from './ap2.js';

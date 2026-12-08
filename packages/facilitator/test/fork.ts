@@ -123,7 +123,7 @@ export async function payFor(w: World, pr: PaymentRequired, opts: { issuedAt?: n
     receiver: req.payTo,
     token: req.asset,
     maxAmount: BigInt(req.amount),
-    preApprovalExpiry: Math.min(now + req.maxTimeoutSeconds, checkout.expiresAt),
+    preApprovalExpiry: checkout.expiresAt,
     authorizationExpiry: req.extra.captureDeadline,
     refundExpiry: req.extra.refundDeadline,
     minFeeBps: req.extra.minFeeBps,

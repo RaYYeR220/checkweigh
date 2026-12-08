@@ -98,6 +98,7 @@ const R = {
   authorizerSig: 'invalid_auth_capture_evm_authorizer_signature',
   voidSig: 'invalid_auth_capture_evm_void_authorizer_signature',
   voidFull: 'invalid_auth_capture_evm_void_remainder_full_capture',
+  checkoutPaid: 'checkweigh_checkout_already_paid',
   insufficient: 'invalid_auth_capture_evm_insufficient_authorization',
   zeroAuth: 'invalid_auth_capture_evm_zero_authorization',
   unexpectedState: 'invalid_auth_capture_evm_unexpected_payment_state',
@@ -320,12 +321,21 @@ const ext = (pih: Hex, pmHash: Hex, status: string) => ({
   checkweigh: { paymentInfoHash: pih, paymentMandateHash: pmHash, status },
 });
 
+/** This account already paid the same merchant-signed cart through another closed mandate (a replay). */
+async function paidElsewhere(ctx: Ctx, c: Collect): Promise<boolean> {
+  const paid = await paymentOfCheckout(ctx.client, ctx.deployment, c.payer, c.coHash);
+  return !/^0x0*$/.test(paid) && !eq(paid, c.pih);
+}
+
 export async function verify(ctx: Ctx, body: FacilitatorRequest): Promise<VerifyResponse> {
   if (!body || body.x402Version !== 2 || !body.paymentPayload) return { isValid: false, invalidReason: R.format };
   if (isLifecyclePayload(body.paymentPayload))
     return verifyLifecycle(ctx, body.paymentPayload, body.paymentRequirements);
   const c = await prepareCollect(ctx, body.paymentPayload as PaymentPayload, body.paymentRequirements);
   if (isRejected(c)) return { isValid: false, invalidReason: c.reason, payer: c.payer };
+  if (await paidElsewhere(ctx, c)) {
+    return { isValid: false, invalidReason: R.checkoutPaid, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') };
+  }
   const late = await checkTiming(ctx, c);
   if (late) return { isValid: false, invalidReason: late, payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') };
   const reason = await simulate(ctx.relayer, [c.present, c.authorize]);
@@ -361,7 +371,7 @@ export async function settle(ctx: Ctx, body: FacilitatorRequest): Promise<Settle
   const collectedEarlier = async () => {
     const [byMandate, byCheckout, state] = await Promise.all([
       paymentOfMandate(ctx.client, d, c.pmHash),
-      paymentOfCheckout(ctx.client, d, c.coHash),
+      paymentOfCheckout(ctx.client, d, c.payer, c.coHash),
       paymentState(ctx.client, d, c.pih),
     ]);
     const ours = eq(byMandate, c.pih) || eq(byCheckout, c.pih);
@@ -371,6 +381,7 @@ export async function settle(ctx: Ctx, body: FacilitatorRequest): Promise<Settle
   return ctx.relayer.exclusive(async () => {
     const before = await collectedEarlier();
     if (before.collected) return ok(await findHold(ctx, c.pih, c.pi.preApprovalExpiry));
+    if (await paidElsewhere(ctx, c)) return fail(R.checkoutPaid, { payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') });
     const late = await checkTiming(ctx, c);
     if (late) return fail(late, { payer: c.payer, extensions: ext(c.pih, c.pmHash, 'refused') });
 

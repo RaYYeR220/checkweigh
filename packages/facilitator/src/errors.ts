@@ -74,9 +74,10 @@ const PAYMENT_INFO_FIELDS = [
   'maxAmount',
   'preApprovalExpiry',
   'authorizationExpiry',
-  'maxFeeBps',
+  'feeBps',
   'feeReceiver',
   'salt',
+  'refundExpiry',
 ];
 
 type AbiError = Extract<Abi[number], { type: 'error' }>;

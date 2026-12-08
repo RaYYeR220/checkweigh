@@ -27,10 +27,11 @@ const PAYMENT_INFO_FIELDS: Record<string, string> = {
   token: 'the payment is in a token other than tUSD8',
   maxAmount: 'the held amount differs from the cart total',
   preApprovalExpiry: 'the payment window does not match the cart',
-  authorizationExpiry: 'the capture deadline leaves no room for count-in',
-  maxFeeBps: 'the fee is above the registry’s ceiling',
+  authorizationExpiry: 'the capture deadline is not the one the mandate and the delivery date fix',
+  feeBps: 'the fee is not the registry’s fixed 0.5%',
   feeReceiver: 'the fee goes to an unknown address',
   salt: 'the payment is not bound to this mandate',
+  refundExpiry: 'the refund deadline is not the one the registry fixes',
 };
 
 export function explainReason(code: string | undefined, ctx: ExplainContext = {}): Explained {
@@ -82,8 +83,27 @@ function explain(code: string | undefined, ctx: ExplainContext): Explained {
     case 'checkweigh_checkout_already_paid':
       return {
         label: 'cart already paid',
-        sentence: 'This exact signed cart was paid before. A merchant-signed cart can be paid once, whatever signature comes with it.',
+        sentence: 'The café already paid this exact signed cart. A merchant-signed cart can be paid once per account, whatever signature comes with it.',
         by: 'MandateRegistry',
+      };
+    case 'checkweigh_delivery_too_far':
+      return {
+        label: 'delivery date too far out',
+        sentence: 'The cart sets its delivery date more than 30 days ahead, which would tie up the hold. Refused; nothing was held.',
+        token: { kind: 'exp' },
+        by: 'MandateRegistry',
+      };
+    case 'checkweigh_receipt_window_closed':
+      return {
+        label: 'count-in window closed',
+        sentence: 'The acceptance window has closed, so the delivery stands as received. A late count-in cannot undo it.',
+        by: 'GoodsReceipt',
+      };
+    case 'checkweigh_agent_revoked':
+      return {
+        label: 'agent revoked',
+        sentence: 'The owner revoked this mandate, so the agent’s key can no longer count deliveries in.',
+        by: 'GoodsReceipt',
       };
     case 'checkweigh_already_presented':
       return { label: 'payment already presented', sentence: 'This closed mandate was already used for a payment.', by: 'MandateRegistry' };

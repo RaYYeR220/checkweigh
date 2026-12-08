@@ -136,6 +136,35 @@ suite('SDK ↔ contracts parity', () => {
     ).toBe(fundingDigest(pi, d.erc3009Collector, d.authCaptureEscrow));
   });
 
+  it('buildPaymentInfo is the one PaymentInfo the registry fixes for a cart (paymentInfoFor)', async () => {
+    const fixturePath = deploymentPath.replace(/\.json$/, '.fixture.json');
+    const fx = JSON.parse(readFileSync(fixturePath, 'utf8'));
+    const payee = BigInt(fx.arbiter.agentId); // any registered identity with a known wallet
+    const co = buildCheckout({
+      merchantId: payee,
+      orderRef: toHex('PARITY-1', { size: 32 }),
+      lines: [{ sku: toHex('beans-house-blend-1kg', { size: 32 }), qty: 3, unitPrice: 20_000n }],
+      deliverBy: now + 3_600,
+      expiresAt: now + 600,
+    });
+    const pmHash = paymentMandateHash(buildPaymentMandate(fx.cafe.mandateId, co, now));
+    const local = buildPaymentInfo({
+      deployment: d,
+      payer: fx.cafe.account,
+      merchantWallet: fx.arbiter.wallet,
+      checkout: co,
+      paymentMandateHash: pmHash,
+      acceptanceWindow: Number(fx.cafe.mandate.acceptanceWindow),
+    });
+    const onchain = await client.readContract({
+      address: d.mandateRegistry,
+      abi: mandateRegistryAbi,
+      functionName: 'paymentInfoFor',
+      args: [fx.cafe.mandateId, co, pmHash],
+    });
+    expect(paymentInfoHash(onchain as never, d.authCaptureEscrow)).toBe(paymentInfoHash(local, d.authCaptureEscrow));
+  });
+
   it('receipt struct hash is stable', () => {
     expect(goodsReceiptHash(keccak256(toHex('p')), [8], 1)).toMatch(/^0x[0-9a-f]{64}$/);
   });

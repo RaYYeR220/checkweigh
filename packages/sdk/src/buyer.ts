@@ -35,7 +35,7 @@ export async function buildPaymentPayload(args: {
     receiver: req.payTo,
     token: req.asset,
     maxAmount: BigInt(req.amount),
-    preApprovalExpiry: Math.min(args.now + req.maxTimeoutSeconds, checkout.expiresAt),
+    preApprovalExpiry: checkout.expiresAt, // fixed by the registry: the cart's own expiry
     authorizationExpiry: req.extra.captureDeadline,
     refundExpiry: req.extra.refundDeadline,
     minFeeBps: req.extra.minFeeBps,

@@ -61,12 +61,13 @@ export const paymentOfMandate = (client: PublicClient, d: Deployment, pmHash: He
     args: [pmHash],
   });
 
-export const paymentOfCheckout = (client: PublicClient, d: Deployment, checkoutHash: Hex) =>
+/** A merchant-signed cart is payable once per paying account. */
+export const paymentOfCheckout = (client: PublicClient, d: Deployment, payer: Address, checkoutHash: Hex) =>
   client.readContract({
     address: d.mandateRegistry,
     abi: mandateRegistryAbi,
     functionName: 'paymentOfCheckout',
-    args: [checkoutHash],
+    args: [payer, checkoutHash],
   });
 
 /**

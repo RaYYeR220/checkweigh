@@ -564,7 +564,6 @@ export function createMerchants(opts: MerchantsOptions): Hono {
       amount: pi.maxAmount,
       captureDeadline: pi.authorizationExpiry,
       refundDeadline: pi.refundExpiry,
-      maxFeeBps: pi.maxFeeBps,
     });
     const paymentPayload: LifecyclePaymentPayload = {
       x402Version: X402_VERSION,

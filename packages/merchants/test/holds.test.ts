@@ -284,6 +284,13 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     expect(await tusd8(w, cafe().account)).toBe(before - 200_000n);
 
     await warp(w, o.order.deliverBy - (await chainTime(w)) + 1);
+    const { acceptanceWindow, arbiterId } = cafe().mandate;
+    if (BigInt(arbiterId) !== 0n) {
+      // the mandate names an arbiter: the dispute stays open for a ruling until the acceptance window ends
+      const waiting = await post(facilitator, '/checkweigh/close', closeBody(o.payload, 'releaseUndelivered'));
+      expect(await waiting.json()).toMatchObject({ success: false, errorReason: 'checkweigh_not_releasable' });
+      await warp(w, o.order.deliverBy + Number(acceptanceWindow) - (await chainTime(w)) + 1);
+    }
     const close = await post(facilitator, '/checkweigh/close', closeBody(o.payload, 'releaseUndelivered'));
     expect(await close.json()).toMatchObject({
       success: true,
@@ -406,7 +413,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const fairBody = (await fair.json()) as SettleResponse & { amount: string };
     expect(fairBody).toMatchObject({ success: true, amount: '160000' });
     expect(fairBody.extensions?.checkweigh?.status).toBe('part-paid');
-    expect(await tusd8(w, beansWallet)).toBe(beansBefore + 160_000n);
+    expect(await tusd8(w, beansWallet)).toBe(beansBefore + 160_000n - 800n); // the fixed 0.5% fee
 
     await warp(w, paymentInfo.authorizationExpiry - (await chainTime(w)) + 1);
     const late = await post(shops, '/harbour-roast/capture', {
@@ -436,7 +443,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const capture = {
       paymentInfoHash: o.pih,
       amount: 160_000n,
-      feeAmount: 0n,
+      feeAmount: 800n,
       feeReceiver: pi.feeReceiver,
       expectedCapturableAmount: 200_000n,
       expectedRefundableAmount: 0n,
@@ -457,7 +464,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const res = await lifecycle({
       type: 'capture',
       amount: '160000',
-      feeAmount: '0',
+      feeAmount: '800',
       feeReceiver: pi.feeReceiver,
       expectedCapturableAmount: '200000',
       expectedRefundableAmount: '0',
@@ -471,7 +478,7 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
     const replayed = await lifecycle({
       type: 'capture',
       amount: '160000',
-      feeAmount: '0',
+      feeAmount: '800',
       feeReceiver: pi.feeReceiver,
       expectedCapturableAmount: '200000',
       expectedRefundableAmount: '0',
@@ -506,10 +513,11 @@ forkSuite('Checkweigh holds through the supplier storefronts', () => {
 
   it('a silent buyer: the supplier claims the hold once the acceptance window has passed', async () => {
     const o = await buy('harbour-roast', [{ sku: BEANS, qty: 10 }]);
-    await warp(w, o.order.deliverBy + 3_600 - (await chainTime(w)));
+    const window = Number(cafe().mandate.acceptanceWindow);
+    await warp(w, o.order.deliverBy + Math.floor(window / 2) - (await chainTime(w)));
     const early = await post(facilitator, '/checkweigh/close', closeBody(o.payload, 'claimAfterWindow'));
     expect(await early.json()).toMatchObject({ success: false, errorReason: 'checkweigh_not_claimable' });
-    await warp(w, 86_400);
+    await warp(w, window);
     const claim = await post(facilitator, '/checkweigh/close', closeBody(o.payload, 'claimAfterWindow'));
     expect(await claim.json()).toMatchObject({
       success: true,
