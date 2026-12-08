@@ -1804,6 +1804,10 @@ button.tok:hover {
   font-family: var(--mono);
   font-size: 12px;
 }
+.activity li a.who {
+  font-family: inherit;
+  font-size: inherit;
+}
 
 /* proof */
 .ptable {
@@ -1873,6 +1877,302 @@ button.tok:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(24px, 2.6vw, 40px);
   margin-top: 40px;
+}
+
+/* ── supplier statements ─────────────────────────────── */
+.apphead .crumb {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.stmt-act {
+  display: flex;
+  gap: 12px;
+}
+.stmt-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.stmt-meta > div {
+  padding: 22px 24px 24px 0;
+  min-width: 0;
+}
+.stmt-meta > div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.stmt-meta dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.stmt-meta dd {
+  margin-top: 6px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.stmt-meta dd small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.stmt-totals {
+  margin-top: var(--block);
+}
+.totals.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.stmt-note {
+  margin-top: 16px;
+  padding: 0 4px;
+}
+.stmt-orders {
+  margin-top: var(--block);
+}
+.stmt-orders-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 32px;
+  flex-wrap: wrap;
+}
+.stmt-empty {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.stmt {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 28px;
+  font-size: 15px;
+}
+.stmt th {
+  text-align: left;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 0 20px 14px 0;
+  border-bottom: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+.stmt td {
+  padding: 22px 20px 24px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.stmt th:last-child,
+.stmt td:last-child {
+  padding-right: 0;
+  padding-left: 12px;
+}
+.stmt .num {
+  text-align: right;
+}
+@media (min-width: 881px) {
+  .stmt {
+    table-layout: fixed;
+  }
+  .stmt:not(.index) th:nth-child(1) {
+    width: 11%;
+  }
+  .stmt:not(.index) th:nth-child(2) {
+    width: 19%;
+  }
+  .stmt:not(.index) th:nth-child(3) {
+    width: 9%;
+  }
+  .stmt:not(.index) th:nth-child(4),
+  .stmt:not(.index) th:nth-child(5),
+  .stmt:not(.index) th:nth-child(6) {
+    width: 15%;
+  }
+  .stmt.index th:nth-child(1) {
+    width: 34%;
+  }
+  .stmt.index th:nth-child(2),
+  .stmt.index th:nth-child(6) {
+    width: 9%;
+  }
+  .stmt.index th:nth-child(3),
+  .stmt.index th:nth-child(4) {
+    width: 10%;
+  }
+  .stmt.index th:nth-child(5) {
+    width: 13%;
+  }
+}
+.stmt td small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.stmt td small.mono {
+  font-size: 11.5px;
+}
+.stmt .muted {
+  color: var(--muted);
+}
+.stmt .go {
+  text-align: right;
+  white-space: nowrap;
+}
+.stmt .go a + a {
+  margin-left: 20px;
+}
+.stmt.index td:first-child {
+  font-size: 16px;
+}
+.stmt-foot {
+  margin-top: 28px;
+  max-width: 62em;
+}
+.stmt-wait {
+  margin-top: var(--block);
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.txl {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.3s var(--ease);
+}
+.txl:hover {
+  text-decoration-color: var(--violet);
+}
+.txl span {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 5px;
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.state::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.state.payment-final::before {
+  background: var(--violet);
+}
+.state.payment-seen::before {
+  box-shadow: inset 0 0 0 1.5px var(--violet);
+}
+.state.released {
+  color: var(--ink-2);
+}
+.state.released::before {
+  background: var(--line-2);
+}
+.state.disputed::before {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+@media (max-width: 1100px) {
+  .stmt-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stmt-meta > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .stmt-meta > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .totals.five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .totals.five > div:nth-child(3) {
+    border-right: 0;
+  }
+  .totals.five > div:nth-child(-n + 3) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 880px) {
+  .stmt thead {
+    display: none;
+  }
+  .stmt,
+  .stmt tbody,
+  .stmt td {
+    display: block;
+  }
+  .stmt tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stmt td,
+  .stmt td:last-child {
+    padding: 0;
+    border: 0;
+  }
+  .stmt .num,
+  .stmt .go {
+    text-align: left;
+  }
+  .stmt td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .stmt .go {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 720px) {
+  .stmt-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stmt-meta > div,
+  .stmt-meta > div + div {
+    padding: 18px 0;
+    border-left: 0;
+  }
+  .stmt-meta > div + div {
+    border-top: 1px solid var(--line);
+  }
+  .stmt-meta > div:nth-child(-n + 2) {
+    border-bottom: 0;
+  }
+  .totals.five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .totals.five > div {
+    border-bottom: 1px solid var(--line);
+  }
+  .totals.five > div:nth-child(2n + 1) {
+    border-right: 1px solid var(--line);
+  }
+  .totals.five > div:nth-child(2n) {
+    border-right: 0;
+  }
+  .totals.five > div:last-child {
+    grid-column: 1 / -1;
+    border-right: 0;
+    border-bottom: 0;
+  }
 }
 
 /* ── responsive ──────────────────────────────────────── */

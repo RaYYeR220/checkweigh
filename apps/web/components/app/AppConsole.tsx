@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkCart, rulesFrom, tokenForReason, type CheckCart } from '@/lib/check';
 import { periodNoun, periodWords, plural, price, shortHex, tusd } from '@/lib/format';
@@ -643,7 +644,14 @@ export function AppConsole({ world, standing }: { world: StaticWorld; standing: 
                 {live.activity.slice(0, 6).map((a) => (
                   <li key={a.paymentInfoHash}>
                     <b style={{ fontWeight: 500 }}>
-                      {a.supplierName}, {tusd(a.amount)}
+                      {a.supplier ? (
+                        <Link className="link who" href={`/suppliers/${a.supplier}`} title={`${a.supplierName}’s statement`}>
+                          {a.supplierName}
+                        </Link>
+                      ) : (
+                        a.supplierName
+                      )}
+                      , {tusd(a.amount)}
                     </b>
                     <a className="link" href={txUrl(a.closeTx ?? a.holdTx, explorer)} target="_blank" rel="noreferrer">
                       {shortHex(a.closeTx ?? a.holdTx)}
@@ -663,6 +671,12 @@ export function AppConsole({ world, standing }: { world: StaticWorld; standing: 
                 ))}
               </ol>
             )}
+            <p className="fine" style={{ marginTop: 16 }}>
+              <Link className="link" href="/suppliers">
+                Supplier statements
+              </Link>
+              : every order with each supplier, held, paid and returned, with a CSV for reconciliation.
+            </p>
           </section>
           <p className="fine" style={{ padding: '0 4px' }}>
             What is simulated: Lantern Lane Café and its suppliers are businesses run by this demo, deliveries arrive on a{' '}

@@ -14,7 +14,7 @@ export function Brand() {
   );
 }
 
-export function SiteNav({ current }: { current: 'home' | 'app' | 'proof' }) {
+export function SiteNav({ current }: { current: 'home' | 'app' | 'proof' | 'suppliers' }) {
   const links =
     current === 'home'
       ? [
@@ -26,6 +26,7 @@ export function SiteNav({ current }: { current: 'home' | 'app' | 'proof' }) {
       : [
           { href: '/', label: 'Overview' },
           { href: '/app', label: 'App', current: current === 'app' },
+          { href: '/suppliers', label: 'Suppliers', current: current === 'suppliers' },
           { href: '/proof', label: 'Proof', current: current === 'proof' },
         ];
   return (

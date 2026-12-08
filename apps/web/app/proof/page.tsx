@@ -158,7 +158,13 @@ export default async function Proof() {
             </div>
             <div className="cell note">
               <h3>ERC-8004 identities</h3>
-              <p>Each supplier registered itself on QDay’s AgentIdentity registry. The mandate names these ids.</p>
+              <p>
+                Each supplier registered itself on QDay’s AgentIdentity registry. The mandate names these ids. Each{' '}
+                <Link className="link" href="/suppliers">
+                  supplier statement
+                </Link>{' '}
+                lists every order held, paid and returned, read from the chain.
+              </p>
               <dl className="facts" style={{ marginTop: 24 }}>
                 {sup.map((s) => (
                   <div key={s.slug}>
@@ -173,7 +179,10 @@ export default async function Proof() {
                             {' '}
                             {ext(txUrl(s.registerTx), 'registration')}
                           </>
-                        ) : null}
+                        ) : null}{' '}
+                        <Link className="link" href={`/suppliers/${s.slug}`}>
+                          statement
+                        </Link>
                       </small>
                     </dd>
                   </div>
