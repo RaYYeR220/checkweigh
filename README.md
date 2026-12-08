@@ -1,5 +1,7 @@
 # Checkweigh
 
+[![ci](https://github.com/RaYYeR220/checkweigh/actions/workflows/ci.yml/badge.svg)](https://github.com/RaYYeR220/checkweigh/actions/workflows/ci.yml)
+
 **Your purchasing agent pays only for what arrived.**
 
 <!-- trap:headline -->

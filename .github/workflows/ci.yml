@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: forge test (fork of QDay Aevum testnet)
+        working-directory: contracts
+        run: forge test
+
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: unit tests (fork suites skip without CHECKWEIGH_TEST_RPC)
+        run: pnpm -r --filter @checkweigh/sdk --filter @checkweigh/facilitator --filter @checkweigh/merchants --filter @checkweigh/agent test
+      - name: typecheck web
+        run: pnpm --filter @checkweigh/web typecheck

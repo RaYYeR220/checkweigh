@@ -27,32 +27,39 @@ function loadEnv(path?: string): Record<string, string> {
 }
 
 suite('a night at the café', () => {
-  const env = { ...loadEnv(process.env.CHECKWEIGH_TEST_ENV), ...process.env } as Record<string, string>;
-  const deploymentPath = process.env.CHECKWEIGH_TEST_DEPLOYMENT ?? '../../deployments/local-8561.json';
-  const d = JSON.parse(readFileSync(deploymentPath, 'utf8')) as Deployment;
-  const fixture = JSON.parse(readFileSync(deploymentPath.replace(/\.json$/, '.fixture.json'), 'utf8'));
-  const client = createPublicClient({ chain: { ...aevum, rpcUrls: { default: { http: [rpc!] } } }, transport: http(rpc) }) as PublicClient;
-  const cafe = cafeFromFixture(fixture);
-  const facilitator = createFacilitator({ rpcUrl: rpc!, deployment: d, relayerKey: env.FACILITATOR_KEY as Hex });
-  const merchants = createMerchants({
-    rpcUrl: rpc!,
-    deployment: d,
-    fixture,
-    merchantKeys: Object.fromEntries(SUPPLIERS.map((s) => [s.slug, env[s.keyEnv] as Hex])),
-    settle: localFacilitator(facilitator).settle,
-    deliveryLeadSeconds: 20,
-  });
-  const deps = {
-    merchants: async (p: string, i?: RequestInit) => merchants.request(p, i),
-    facilitator: async (p: string, i?: RequestInit) => facilitator.request(p, i),
-    client,
-    deployment: d,
-    cafe,
-    agent: privateKeyToAccount(env.AGENT_KEY as Hex),
-    store: new MemoryPaymentStore(),
-  };
+  let deps: Parameters<typeof runNight>[0];
+  let client: PublicClient;
+  let cafe: ReturnType<typeof cafeFromFixture>;
+
+  function setup() {
+    const env = { ...loadEnv(process.env.CHECKWEIGH_TEST_ENV), ...process.env } as Record<string, string>;
+    const deploymentPath = process.env.CHECKWEIGH_TEST_DEPLOYMENT ?? '../../deployments/local-8561.json';
+    const d = JSON.parse(readFileSync(deploymentPath, 'utf8')) as Deployment;
+    const fixture = JSON.parse(readFileSync(deploymentPath.replace(/\.json$/, '.fixture.json'), 'utf8'));
+    client = createPublicClient({ chain: { ...aevum, rpcUrls: { default: { http: [rpc!] } } }, transport: http(rpc) }) as PublicClient;
+    cafe = cafeFromFixture(fixture);
+    const facilitator = createFacilitator({ rpcUrl: rpc!, deployment: d, relayerKey: env.FACILITATOR_KEY as Hex });
+    const merchants = createMerchants({
+      rpcUrl: rpc!,
+      deployment: d,
+      fixture,
+      merchantKeys: Object.fromEntries(SUPPLIERS.map((s) => [s.slug, env[s.keyEnv] as Hex])),
+      settle: localFacilitator(facilitator).settle,
+      deliveryLeadSeconds: 20,
+    });
+    deps = {
+      merchants: async (p: string, i?: RequestInit) => merchants.request(p, i),
+      facilitator: async (p: string, i?: RequestInit) => facilitator.request(p, i),
+      client,
+      deployment: d,
+      cafe,
+      agent: privateKeyToAccount(env.AGENT_KEY as Hex),
+      store: new MemoryPaymentStore(),
+    };
+  }
 
   beforeAll(async () => {
+    setup();
     // chain time must move on its own for the delivery date to pass
     await client.request({ method: 'evm_setIntervalMining' as never, params: [1] as never });
     const whale = '0x693E322361bdBC101F4028596e89aAcE407Bb09f';
