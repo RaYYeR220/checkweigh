@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Hex } from 'viem';
-import deployment from '../../../deployments/aevum-testnet.json';
-import fixture from '../../../deployments/aevum-testnet.fixture.json';
+// the recorded logs come from the first (v1) deployment, so they are decoded against its addresses
+import deployment from '../../../deployments/aevum-testnet-v1.json';
+import fixture from '../../../deployments/aevum-testnet-v1.fixture.json';
 import {
   CSV_COLUMNS,
   csvField,
@@ -14,7 +15,7 @@ import {
   type RawLog,
   type StatementEvent,
 } from '../lib/statement';
-// every statement log on QDay Aevum testnet from the deployment block to 5,174,715, exactly as eth_getLogs returned them
+// every statement log of the v1 deployment on QDay Aevum testnet, from its deployment block to 5,174,715, exactly as eth_getLogs returned them
 import logs from './fixtures/aevum-statement-logs.json';
 
 const contracts = {
