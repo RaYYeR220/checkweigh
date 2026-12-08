@@ -132,6 +132,8 @@ interface Fixture {
     mandateId: Hex;
     mandate: Record<string, unknown>;
     setupUserOpTx: Hex;
+    /** the operation that created the account (setupUserOpTx is the latest mandate registration) */
+    createdTx?: Hex;
   };
 }
 
@@ -280,6 +282,7 @@ async function main() {
     mandateId: mid,
     mandate: JSON.parse(JSON.stringify(mandate, (_, v) => (typeof v === 'bigint' ? v.toString() : v))),
     setupUserOpTx: hash,
+    createdTx: fixture.cafe?.account === account ? (fixture.cafe.createdTx ?? fixture.cafe.setupUserOpTx) : hash,
   };
   writeFileSync(FIXTURE, JSON.stringify(fixture, null, 2));
   console.log(`café account ${account} · mandate ${mid} · permission ${permissionId} · setup ${hash} (gas ${receipt.gasUsed})`);

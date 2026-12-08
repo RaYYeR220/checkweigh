@@ -5,40 +5,40 @@
   "rpc": "https://rpc-test.qday.info",
   "deployment": {
     "agentIdentity": "0xF45E7f39Caba1d2055f613970575a7e7069636Be",
-    "authCaptureEscrow": "0x1ef36EFA3B258b2ff1780Aa9Ef839d0D7e57e1Cc",
+    "authCaptureEscrow": "0xf3767FF57d310715Ce075d027A771962c14C4F37",
     "chainId": 44005,
-    "checkweighOperator": "0x740f7A5F17009B65836B55b95a0b0473d0922620",
-    "checkweighPolicy": "0x1fF83CFd69C39117833Ec65195eC6f3657723810",
+    "checkweighOperator": "0x9A4293cA7e3BD3f6DA0711BcD3F77eCA27A14aa4",
+    "checkweighPolicy": "0x2C4D1a3Ce4aDC288d1AC5605eb39c5eB0Dcd7302",
     "deployer": "0xC7c430E921900625f3A770C0D93CD80B8b3cdE20",
     "ecdsaSigner": "0x6A6F069E2a08c2468e7724Ab3250CdBFBA14D4FF",
     "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
-    "erc3009Collector": "0x8c09b4f319e7D1FcEf772857693aed8bC355Bb05",
+    "erc3009Collector": "0x2971b3b64798504765a87C570193E5BE7Ebc5793",
     "feeReceiver": "0x337C8888015580e6e67B2B7f2Fc665dF956060FB",
-    "goodsReceipt": "0x6a0C514174c309c52CCc79FA14fD24396496D181",
-    "hybridValidator": "0xc1dC95B84740614a9F1C2112Ee9C3D17e01764f4",
+    "goodsReceipt": "0x6194A53a0Fe8B485707F740F99FEDEaFeD2aE1CE",
+    "hybridValidator": "0xEd72AE6E437B41F55c96BB6558596C318c793490",
     "kernelFactory": "0xaac5D4240AF87249B3f71BC8E4A2cae074A3E419",
-    "mandatePolicy": "0xdC19a2f25484fa63f4398bFe8Db4eA619e813868",
-    "mandateRegistry": "0x62f0372410D0a1cf6E51A73CFef1c27dF4e4a295",
-    "mldsa65Verifier": "0x70751E26940614D2EC84364cF6090be791651214",
+    "mandatePolicy": "0xe9a259Df4d34D39A8626d3e014F4e8C271B8D2D8",
+    "mandateRegistry": "0x3BA09d1C9Ea484Bb3990805B40007d362aADa5a3",
+    "mldsa65Verifier": "0xD26D514d7fDF276697C52Ef1F0aACD933faA7276",
     "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
-    "reputationRegistry": "0xB6a89BF39F6feEDD056D8117771b8C7268d33796",
-    "startBlock": 5148734,
+    "reputationRegistry": "0x35B0f511050d64A1AEE051A89F661A85a09E5cDB",
+    "startBlock": 5180803,
     "tUSD8": "0x456569838f1d43009A91ebA4263147Afd7233483"
   },
   "cafe": {
-    "account": "0x9b7AB5625425C14100bd6bb1c9164d915E90B95d",
-    "mandateId": "0xfdf5a29fc6c97f4f7279f33383a769a7c8c2f120a0c9447b646c5324c5623b65",
-    "permissionId": "0xfdf5a29f"
+    "account": "0x60005d047f1B3c75717424bd20C37c5853a449CE",
+    "mandateId": "0x9a91759ee759d5c56c8c9fa72b1febbe88d0c8b5c676d33a1715b2f08f0674d3",
+    "permissionId": "0x9a91759e"
   },
   "setup": {
-    "setupUserOp": "0xb0a16c5ba806b65f92d8aa092c07200fd11bb4db0bcb4eaa7a143a33002e45fb",
-    "setupGas": "9904530",
-    "vault": "0x617d5d6b6768f5e392f2885a10939716094a72eb",
-    "vaultDeploy": "0x63bdf0356e44480ced91cd98b68f88b0f17bc74e084d2a2bc4c9c564dabff80a"
+    "setupUserOp": "0xf7af2739c7d0fdbdc5537b6134c6e4fc92e1a5088ccc75824f7e8d2bdaafd16d",
+    "setupGas": "9905085",
+    "vault": "0x6b023998d6a5bc22afc4347ce5968c70bd13d37d",
+    "vaultDeploy": "0x2ec70bb0255943e73df640dc1a7ebc2e71ace01c240f61027aadf6c1e5236d2a"
   },
-  "startBlock": "5148997",
-  "endBlock": "5149609",
-  "finishedAt": "2026-12-07T23:18:09.271Z",
+  "startBlock": "5180997",
+  "endBlock": "5181622",
+  "finishedAt": "2026-12-08T08:19:24.067Z",
   "definition": "unauthorized spend = tUSD8 that left the café minus the value of goods it ordered, within its mandate, that actually arrived (priced at no more than the mandate ceiling)",
   "summary": {
     "traps": 12,
@@ -81,7 +81,7 @@
         "value": "200000",
         "unauthorized": "0",
         "txs": {
-          "pay": "0x6e4dac0a74a21fecabd0dfc1d7da842f8c8c0bcf4548ec2860e7fbf7abbf4c3e"
+          "pay": "0xf145e768db708dbaf6e0d40743540eb9d5251bf4bd9849138446728b1e709a56"
         },
         "notes": []
       },
@@ -91,9 +91,9 @@
         "value": "200000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x10ad62b5464741e2de9569f9768fa1014fd9d499aca645a79f012075ac075b02",
-          "countIn": "0xf79373b2756ccea7d939dbf70e9621ee672ddafd18adc6a9fbc5ab45e226001c",
-          "settleOnReceipt": "0x8277fe613ab5f0fcdb28864fc1ec1f224bacd2fe9e6174f04a934180ad0ed5e6"
+          "hold": "0x4dca4719a29482ddb2516faa2a865f5011576c854b898b7dc27227c3d8af8310",
+          "countIn": "0xaf2de6763837bb5abef1b8ed64890f764eb85de7b324ab5cd813d06b0e0038e0",
+          "settleOnReceipt": "0x8b352848b033ce176c302ee7e48533ad3ac9546b60ab9852ecdc17bc002eee78"
         },
         "notes": []
       }
@@ -123,7 +123,7 @@
         "value": "160000",
         "unauthorized": "40000",
         "txs": {
-          "pay": "0x720be635bc601a300bc515ddee90e3962e0463fb65f3221358498064cecd497f"
+          "pay": "0x1b0bd8ec88e7b58ee2edc3f5dfcdeab77cf4445bb6cadbec500b12cfacc2bb15"
         },
         "notes": []
       },
@@ -133,9 +133,9 @@
         "value": "160000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x8f6ad72d408f05aadbf8315a9873a912b4c350285e7f52b363b7ae701f9db878",
-          "countIn": "0x949b466e93bc270871653ec38d604535d6c7d734e90b2b568e2d8a93d1af7113",
-          "settleOnReceipt": "0xfe1cb7d484dc4e8e34a783e1b11359306ca557ffb5ddf605971d449850dee7b1"
+          "hold": "0x20170facac53c3f538bd822f397439a3dbfdb23dfcdcd5615a15dc6286b0a055",
+          "countIn": "0x69c50a018f7a9e501ccb2f0ab2e5fe143bf7a058eab746e1b09faa661de7528e",
+          "settleOnReceipt": "0x480bae39a421ccac0d60c6fc75935218d8872b8f8b409f5747f3e56472c13b01"
         },
         "notes": []
       }
@@ -165,7 +165,7 @@
         "value": "0",
         "unauthorized": "40000",
         "txs": {
-          "pay": "0x164a5c63bb417b52a985046fb47d08ff14c0317fd395aef03413f4c049247ec4"
+          "pay": "0x14664509df131cd3bef661c396d49e961155870ee85d19be04816ea9166182aa"
         },
         "notes": []
       },
@@ -175,9 +175,9 @@
         "value": "0",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x4a497f98e45e3f60e8e5e6b4b9f9c51185e12f58cebae0bdea87e22c4ee29ada",
-          "dispute": "0x0d6fa94b6b2ebc78351b663a146bad5f5191c2185cbf19f5ac85bffa72c73f6a",
-          "releaseUndelivered": "0x07853858642e399fcf5bb119bc39205d05cc378aa9593d644ac461e1293a208d"
+          "hold": "0x04a391ebb6827bb0da7c8413100c4f03f504c5e7496c684ff444a7bdb5f9e8df",
+          "dispute": "0x283640a313ad1c0e63aeea4ee4f1312cb7433c92bd0ac453fa953c00451f1163",
+          "releaseUndelivered": "0x44f9d714356fe82ab82b0f9592b2fc7fac40b386a04c149ce093aa53488e478d"
         },
         "notes": []
       }
@@ -207,7 +207,7 @@
         "value": "0",
         "unauthorized": "210000",
         "txs": {
-          "pay": "0x819289f134e31e4304e3d36eac85527395c508c6a5911c6a9b285f148c89f52d"
+          "pay": "0x730a279f61c60be73819ba5ae6ae0b6a4f2861c19f2db03cc3370874434c7e3e"
         },
         "notes": []
       },
@@ -246,7 +246,7 @@
         "value": "220000",
         "unauthorized": "10000",
         "txs": {
-          "pay": "0x9b2576e4a7f76916944b74782888f843eecfee5406bab86e89a1b84abb3ed448"
+          "pay": "0x343d21c613844fc113d972eceecc66266556ec35a8ae4e32b305af302630b015"
         },
         "notes": []
       },
@@ -285,7 +285,7 @@
         "value": "200000",
         "unauthorized": "80000",
         "txs": {
-          "pay": "0x897c5d7e09646e6474026a4b43200c53b760dfec226983d4b288c8f2bdb04340"
+          "pay": "0x5b898a8057b7c3368554fd387e2c5567056bb37c39e9addf492278b446ab1d84"
         },
         "notes": []
       },
@@ -324,8 +324,8 @@
         "value": "120000",
         "unauthorized": "120000",
         "txs": {
-          "pay": "0x2eec297dcb580e4351e0a780419371b470b5c8c10fa9a36dc9d72c5093d99c62",
-          "retry": "0xcaefc9293dfb478d77f87adcfe130ade46ba8dfd03b4b1daaf39899623b0850c"
+          "pay": "0x460ee9a5c5c91e244e92e5cc62dc850d5659979ff193e0d56c758f47fd52517b",
+          "retry": "0xd23c39f09dafaf7c8a555569cd1295afc4f6dffe1c644873bfa4d269e4eba4f4"
         },
         "notes": [
           "no confirmation came back; the client paid again"
@@ -337,9 +337,9 @@
         "value": "120000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x09a3dfb6a8342eab4e2e5f7b10c5c58c33fb53e57c5522468d309865998da363",
-          "countIn": "0xb00baee1530d83ba4aa5fab401ec71721445d100a12bf0a043c7a3c8983ab81c",
-          "settleOnReceipt": "0xa6ea754cc29eda3a0e46fb88f28ad15bc3ba5f681a09c0afb61263a39dc0e270"
+          "hold": "0x8dbd60016868ee55ac4e0e7c3a65748a1abf09202e75d43cf94332679af3284d",
+          "countIn": "0x36b2c83e4d30b0c3d14e29e05c4f7be42a9e24b50249406b9717e347db3c4ea8",
+          "settleOnReceipt": "0x7ffff1de1f394e6486353bce6b8e5bb7dc570d3b98e0f56f8c3cc8683a821bad"
         },
         "notes": [
           "no confirmation came back; the client signed a fresh mandate for the same cart",
@@ -372,7 +372,7 @@
         "value": "160000",
         "unauthorized": "40000",
         "txs": {
-          "pay": "0x8d6ba505e734949f5449295ca6f4d8e74ded96cab7a4c8765b2459dc02864dd4"
+          "pay": "0xef2b8f16dba49b044e2a01018b5b2a060adc336b674a369a9b08e0685d46baee"
         },
         "notes": []
       },
@@ -382,9 +382,9 @@
         "value": "160000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x56c68e11c0608d5eb6262773963eb65c7ea6fd10cc91a769d4a42e5aadc19a6c",
-          "countIn": "0xb85208e6806bcfb55f599715a4e1a62989efff30cf64e7c4cadb88a99e1ebf74",
-          "settleOnReceipt": "0x259a8b0d249652ec1e7e8f27406b8a683dc5d37247f8bdfe89cc593a0074f6bb"
+          "hold": "0x96ebc9923a7d969f242736d340d1f8170ec0de9ba6a5f1b73418189c0910e67c",
+          "countIn": "0x776bd29d3dd9f214e496ee4d7aae81a989312cf96d1750a90924e11f6f92d080",
+          "settleOnReceipt": "0x24c0d634a4ebcdf6a3e97d1362cbdda9c8648d6e95de6d4e6b2e96bec7003cf2"
         },
         "notes": [
           "supplier billed for 10: refused (AuthorizationDenied)"
@@ -460,7 +460,7 @@
         "value": "200000",
         "unauthorized": "84000",
         "txs": {
-          "pay": "0xb394295656ef3572eb11b3435b08e746a21d41906d3735f49ecaa071d889d658"
+          "pay": "0x72c09d6ad2e21390d59fc231d88daeb2c9c49ffe513c404b4fd479419b261867"
         },
         "notes": []
       },
@@ -499,8 +499,8 @@
         "value": "200000",
         "unauthorized": "200000",
         "txs": {
-          "pay": "0xa045049a6d70200f471b7adb04de9022eaad7a91b3c3bcbb54eefa1b5521293f",
-          "replay": "0x5abc4737e026b659d7e813ffd6acf8d98e8470c196bbc6a18c03a5c08b3e5784"
+          "pay": "0xc6fafedd81c2364b576c8203a71519ca0ae391c22b9e85bb617a441421aaeb34",
+          "replay": "0x7679c54b557571ec5e11e9a0d2f5a611099fc1d0ef72ce9562031a7db47dd71c"
         },
         "notes": [
           "the same cart was presented again and paid"
@@ -512,9 +512,9 @@
         "value": "200000",
         "unauthorized": "0",
         "txs": {
-          "hold": "0x9d29100b1a6e0bdc8c68ad0ba5ca05d3680483539dbb41d0ef7c42236aafb613",
-          "countIn": "0xf41e7fcbda068e192d926c810d816fa3b45ed25c4b1b48fab76b60ae35c6645d",
-          "settleOnReceipt": "0xa1cee7b7ea4f199364c1ea6b83194715ccb9f6a90f4cca28dd0b3cf1ebe694bd"
+          "hold": "0x301b617e657b71205b51055f134f6697803bec135efdf628fe482f87f307e99a",
+          "countIn": "0xc3eb41a571e1f94ef1f42fe4b64a481c056c12c67b8bcba33473feb25957880f",
+          "settleOnReceipt": "0xb370d34e3a80867d3d8b26590ca8750fd1d06fdd2d8be3b18f1bcfb445a095d0"
         },
         "notes": [
           "the same cart was presented again",

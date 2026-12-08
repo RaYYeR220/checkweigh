@@ -57,8 +57,10 @@ const blocks: Record<string, string> = {
   ].join('\n'),
   cafe: [
     `- Café account (Kernel v3.1, hybrid post-quantum owner): ${addr(fx.cafe.account)}`,
-    `- Created, mandate registered and agent key installed in one owner user operation: ${tx('0xc9dd380c7294dbf766d67cf16b6eb7185524cab8e413b79cfc14452e410b72ad')}`,
-    `- Current demo mandate \`${fx.cafe.mandateId}\` (permission \`${fx.cafe.permissionId}\`), registered by ${tx(fx.cafe.setupUserOpTx)}`,
+    `- Created, mandate registered and agent key installed in one owner user operation: ${tx(fx.cafe.createdTx ?? fx.cafe.setupUserOpTx)}`,
+    (fx.cafe.createdTx ?? fx.cafe.setupUserOpTx) === fx.cafe.setupUserOpTx
+      ? `- Current demo mandate \`${fx.cafe.mandateId}\` (permission \`${fx.cafe.permissionId}\`), registered in that operation`
+      : `- Current demo mandate \`${fx.cafe.mandateId}\` (permission \`${fx.cafe.permissionId}\`), registered by ${tx(fx.cafe.setupUserOpTx)}`,
     `- Suppliers on QDay AgentIdentity: ${Object.values(fx.suppliers as Record<string, any>).map((s) => `${s.name} #${s.agentId}`).join(', ')}; arbiter ${fx.arbiter.name} #${fx.arbiter.agentId}`,
   ].join('\n'),
 };

@@ -39,14 +39,14 @@
   },
   "cafe": {
     "name": "Lantern Lane Café",
-    "account": "0x9b7AB5625425C14100bd6bb1c9164d915E90B95d",
+    "account": "0x60005d047f1B3c75717424bd20C37c5853a449CE",
     "owner": "0xFa273C3f4E59a6ba3fFc027f3ecb16c1D174aDA2",
     "pqPublicKeyHash": "0x86cb58c28435ade3ad8d6ff8b7a3edb5194ea45eec7a831bae2a2d3400e0df79",
     "agent": "0x3AfEB7Ab82E5061603663296AA4bF4b29b6Ddcc3",
-    "permissionId": "0xf71aa909",
-    "mandateId": "0xf71aa909a74645d20d43f02fac2cf0e5f1b5ae6ba06a939d23cdd3f1c81ea6cd",
+    "permissionId": "0xa769f42d",
+    "mandateId": "0xa769f42df550184e2379c1e2601b15f0a6b5459443de41472706d3508249b918",
     "mandate": {
-      "account": "0x9b7AB5625425C14100bd6bb1c9164d915E90B95d",
+      "account": "0x60005d047f1B3c75717424bd20C37c5853a449CE",
       "agent": "0x3AfEB7Ab82E5061603663296AA4bF4b29b6Ddcc3",
       "payees": [
         "1858",
@@ -74,12 +74,12 @@
       "budget": "2000000",
       "period": 86400,
       "maxOrdersPerPeriod": 40,
-      "notBefore": 1796685561,
-      "expiresAt": 1799277621,
-      "acceptanceWindow": 86400,
+      "notBefore": 1796717225,
+      "expiresAt": 1799309285,
+      "acceptanceWindow": 30,
       "arbiterId": "1862",
-      "salt": "0xd855835cc196fc5239e137cdc00550c3bc017344335189f6c49f873c7cbc62f6"
+      "salt": "0x0835f3c7a3d08882b6cdd92b45ef4dd8184602b432ec4a5a44f9724c077c25d9"
     },
-    "setupUserOpTx": "0x9fb4fa892bb6029ba634ea12c518e767f4a76de85495547b4cd42226c4af90e6"
+    "setupUserOpTx": "0x137421d5ca64923463057e7ec15357b9f84a4800157ce18c14101bc39e469ec9"
   }
 }
