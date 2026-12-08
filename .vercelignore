@@ -1,0 +1,8 @@
+contracts/lib
+contracts/out
+contracts/cache
+contracts/broadcast
+**/node_modules
+**/.next
+deployments/local*.json
+deployments/anvil-*.json
