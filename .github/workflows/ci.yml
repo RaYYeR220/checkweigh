@@ -34,6 +34,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: unit tests (fork suites skip without CHECKWEIGH_TEST_RPC)
-        run: pnpm -r --filter @checkweigh/sdk --filter @checkweigh/facilitator --filter @checkweigh/merchants --filter @checkweigh/agent test
+        run: pnpm -r --filter @checkweigh/sdk --filter @checkweigh/facilitator --filter @checkweigh/merchants --filter @checkweigh/agent --filter @checkweigh/web test
       - name: typecheck web
         run: pnpm --filter @checkweigh/web typecheck
