@@ -1,5 +1,7 @@
 # Review Checkweigh in five minutes
 
+The 3-minute demo video, shot on the live app: https://youtu.be/RXhCPvPWTtM
+
 1. **Open the live app:** https://checkweigh.vercel.app/app. You need no wallet, no keys and no tokens.
    - Press **Run tonight's orders**. Watch three orders become holds, the deliveries get counted in, and the settlements pay for 8 of 10 bags, 24 of 24 cartons and 0 of 10 sleeves, with the rest returning to the café. Every step links to its transaction on the Aevum explorer.
    - In **Be the supplier**, try to cheat: bill for 10 when 8 arrived, swap the item, raise the price, pad the quantity, send the same cart twice, ask to be paid at a new wallet, or sell as the lookalike Harbor Roast. Each attempt is a real on-chain attempt, and the refusal reason comes from the contract.
