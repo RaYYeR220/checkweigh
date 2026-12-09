@@ -1,6 +1,6 @@
 # Review Checkweigh in five minutes
 
-The 3-minute demo video, shot on the live app: https://youtu.be/RXhCPvPWTtM
+The 3-minute demo video, shot on the live app: https://youtu.be/RXhCPvPWTtM · DoraHacks: https://dorahacks.io/build/53776
 
 1. **Open the live app:** https://checkweigh.vercel.app/app. You need no wallet, no keys and no tokens.
    - Press **Run tonight's orders**. Watch three orders become holds, the deliveries get counted in, and the settlements pay for 8 of 10 bags, 24 of 24 cartons and 0 of 10 sleeves, with the rest returning to the café. Every step links to its transaction on the Aevum explorer.

@@ -10,7 +10,7 @@ A spend-capped agent wallet lost **36%** of what it spent (0.824 of 2.284 tUSD8)
 
 At 1 a.m. the purchasing agent of Lantern Lane Café, a six-table café in Kowloon, reorders beans, oat milk and cups from three suppliers. By 7 a.m. the beans are two bags short, the cups never came, and one supplier tried to sell decaf as house blend. If the agent had a wallet with spend caps, the café has already paid for all of it. With Checkweigh, the café has paid for exactly what was counted in. Everything else was refused before any money moved, or came back in the same transaction.
 
-**Live app:** https://checkweigh.vercel.app · **Demo video (3 min):** https://youtu.be/RXhCPvPWTtM · **Proof:** [PROOF.md](PROOF.md) · **Review in 5 minutes:** [JUDGES.md](JUDGES.md) · **Check it yourself:** `pnpm verify:onchain`
+**Live app:** https://checkweigh.vercel.app · **Demo video (3 min):** https://youtu.be/RXhCPvPWTtM · **DoraHacks:** https://dorahacks.io/build/53776 · **Proof:** [PROOF.md](PROOF.md) · **Review in 5 minutes:** [JUDGES.md](JUDGES.md) · **Check it yourself:** `pnpm verify:onchain`
 
 ---
 
